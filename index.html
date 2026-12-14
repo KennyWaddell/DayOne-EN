@@ -102,7 +102,9 @@
 
         <!-- Estado vacío / Unidad completada -->
         <div id="study-empty" class="card empty-state" hidden>
-          <p class="empty-emoji" aria-hidden="true">🎉</p>
+          <div class="empty-scene" aria-hidden="true">
+            <img src="./assets/scenes/celebration.svg" alt="" class="scene-img-lg" decoding="async">
+          </div>
           <h3 id="empty-title">¡Unidad al día!</h3>
           <p id="empty-desc">No tienes tarjetas pendientes en esta unidad por ahora.</p>
           <div class="empty-actions">
@@ -237,21 +239,31 @@
         </form>
 
         <div class="card form-card">
-          <h3>Importación rápida (texto plano)</h3>
+          <h3>Importación rápida (texto o Anki)</h3>
           <p class="field-help">Una línea por tarjeta: <code>español = inglés</code> o <code>español = inglés | pista</code></p>
           <label for="bulk-input" class="sr-only">Lista de tarjetas en texto plano</label>
-          <textarea id="bulk-input" class="text-input textarea" rows="6" placeholder="buenos días = good morning&#10;tengo sed = I am thirsty | Se usa 'to be', no 'have'"></textarea>
+          <textarea id="bulk-input" class="text-input textarea" rows="5" placeholder="buenos días = good morning&#10;tengo sed = I am thirsty | Se usa 'to be', no 'have'"></textarea>
           <div class="form-actions">
             <button id="btn-bulk-import" class="btn btn-primary" type="button">Importar lista</button>
           </div>
           <p id="bulk-msg" class="inline-msg" role="status" hidden></p>
+
+          <div class="anki-import-box">
+            <label for="anki-file" class="type-label">Importar desde Anki (.csv / .txt):</label>
+            <input id="anki-file" class="file-input" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain">
+            <p class="field-help">Columnas: <code>español, inglés</code> (pista y ejemplo opcionales).</p>
+            <p id="anki-msg" class="inline-msg" role="status" hidden></p>
+          </div>
         </div>
       </div>
 
       <div class="card list-card">
         <div class="list-header">
           <h3>Tarjetas guardadas (<span id="custom-count">0</span>)</h3>
-          <button id="btn-custom-clear-all" class="btn btn-danger btn-sm" type="button" hidden>Borrar todas</button>
+          <div class="custom-item-actions">
+            <button id="btn-export-anki" class="btn btn-secondary btn-sm" type="button" hidden>Exportar Anki (.csv)</button>
+            <button id="btn-custom-clear-all" class="btn btn-danger btn-sm" type="button" hidden>Borrar todas</button>
+          </div>
         </div>
         <div id="custom-list" class="custom-list"></div>
       </div>

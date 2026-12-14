@@ -435,6 +435,20 @@ body {
   flex-shrink: 0;
 }
 
+.unit-icon.has-scene {
+  width: 74px;
+  height: 58px;
+  padding: 5px;
+  background: #f1f5f9;
+}
+
+.unit-scene-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .unit-body {
   flex: 1;
   min-width: 0;
@@ -632,6 +646,22 @@ select,
   font-size: 3.2rem;
   line-height: 1.1;
   margin-bottom: var(--space-2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 64px;
+}
+
+.prompt-svg {
+  width: 64px;
+  height: 64px;
+  display: block;
+}
+
+.unit-svg {
+  width: 34px;
+  height: 34px;
+  display: block;
 }
 
 .prompt-hint-label {
@@ -930,9 +960,34 @@ kbd {
   padding: var(--space-6) var(--space-4);
 }
 
-.empty-emoji {
-  font-size: 3rem;
-  margin: 0 0 var(--space-2);
+.empty-scene {
+  width: 170px;
+  height: 124px;
+  margin: 0 auto var(--space-3);
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+
+.scene-img-lg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.prompt-scene-wrap {
+  width: 140px;
+  height: 104px;
+  padding: 8px;
+  border-radius: var(--radius-md);
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
 }
 
 .empty-actions {
@@ -1006,8 +1061,20 @@ kbd {
   font-weight: 600;
 }
 
+.anki-import-box {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.anki-import-box .field-help {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+}
+
 .list-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);

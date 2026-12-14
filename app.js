@@ -7,6 +7,140 @@
   const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   const msgTimers = new WeakMap();
 
+  const EMOJI_TO_ICON = {
+    '👋': 'wave', '🌅': 'sunrise', '🌙': 'moon', '🙏': 'pray', '🥹': 'pray',
+    '🤝': 'handshake', '👍': 'handshake', '👌': 'handshake', '🪪': 'id-card',
+    '🌎': 'globe', '🗺️': 'globe', '🇺🇸': 'globe', '🌴': 'globe', '🗼': 'globe',
+    '😊': 'smile', '😄': 'smile', '🤗': 'smile', '🥳': 'smile', '😔': 'smile',
+    '🥱': 'moon', '😴': 'moon', '🛌': 'moon', '🛏️': 'moon',
+    '🗣️': 'speech', '💬': 'speech', '🔁': 'speech', '🔤': 'speech',
+    '🍔': 'burger', '🥪': 'burger', '🍕': 'burger', '🥤': 'drink', '💧': 'drink',
+    '🥛': 'drink', '🎂': 'cake', '🎈': 'cake', '🎉': 'cake',
+    '🚫': 'no-entry', '❌': 'no-entry', '🙅': 'no-entry', '😠': 'no-entry',
+    '❓': 'question', '🤔': 'question', '🤷': 'question', '🆘': 'question',
+    '⌚': 'clock', '🕒': 'clock', '🕢': 'clock', '⏰': 'clock', '⏳': 'clock',
+    '⏱️': 'clock', '🕕': 'clock', '📅': 'calendar', '📆': 'calendar', '🗓️': 'calendar',
+    '💰': 'money', '💵': 'money', '💳': 'money', '☕': 'coffee', '🍵': 'coffee',
+    '🍎': 'apple', '🍏': 'apple', '🍅': 'apple', '🍽️': 'restaurant', '🍳': 'restaurant',
+    '🥞': 'restaurant', '🥗': 'restaurant', '🥡': 'restaurant', '🍲': 'restaurant',
+    '🏠': 'house', '🏡': 'house', '🏢': 'house', '👨‍👩‍👧': 'house', '👨‍👩‍👧‍👦': 'house',
+    '👶': 'house', '💍': 'house', '🐶': 'dog', '💼': 'briefcase', '💻': 'briefcase',
+    '📚': 'books', '📖': 'books', '📜': 'books', '📋': 'books', '📝': 'books', '🔢': 'books',
+    '🚌': 'bus', '🚦': 'bus', '➡️': 'bus', '⬆️': 'bus', '⬅️': 'bus', '🚶': 'bus',
+    '🚗': 'car', '🚙': 'car', '✈️': 'plane', '🛫': 'plane',
+    '☀️': 'sun', '🌤️': 'sun', '🥵': 'sun', '🌻': 'sun', '💐': 'sun',
+    '🌧️': 'rain', '☔': 'rain', '🥶': 'rain', '📱': 'phone', '📞': 'phone', '📧': 'phone',
+    '🔑': 'key', '📍': 'key', '📭': 'key', '🎒': 'key', '💺': 'key',
+    '👕': 'shirt', '🧥': 'shirt', '👟': 'shirt', '🛍️': 'shopping', '🛒': 'shopping',
+    '🏷️': 'shopping', '👜': 'shopping', '🏬': 'shopping',
+    '🎬': 'movie', '🎸': 'movie', '🏆': 'trophy', '✨': 'trophy', '📏': 'trophy',
+    '🩺': 'stethoscope', '🏥': 'stethoscope', '🤕': 'stethoscope', '🦶': 'stethoscope', '🏋️': 'stethoscope', '🚴': 'stethoscope', '🏊': 'stethoscope'
+  };
+
+  const CATEGORY_TO_ICON = {
+    'Saludos': 'wave', 'Cortesía': 'pray', 'Presentación': 'id-card',
+    'Verbo To Be': 'smile', 'Negación': 'no-entry', 'Preguntas': 'question',
+    'Tiempo': 'clock', 'Números': 'clock', 'Comida': 'restaurant',
+    'Familia': 'house', 'Objetos': 'key', 'Colores': 'shirt',
+    'Rutina': 'clock', 'Lugares': 'house', 'Habilidad': 'speech',
+    'Clima': 'sun', 'Pasado Simple': 'movie', 'Pasado To Be': 'movie',
+    'Futuro (Going to)': 'plane', 'Futuro (Will)': 'phone', 'Planes': 'calendar',
+    'Comparativos': 'trophy', 'Superlativos': 'trophy', 'Cuantificadores': 'books',
+    'Descripciones': 'shirt', 'Modales': 'stethoscope', 'Presente Continuo': 'bus',
+    'Presente Perfecto': 'globe', 'Frecuencia': 'coffee', 'Conectores': 'rain',
+    'Restaurante': 'restaurant', 'Direcciones': 'bus', 'Trabajo': 'briefcase',
+    'Compras': 'shopping', 'Salud': 'stethoscope', 'Tiempo libre': 'movie',
+    'Posesión': 'key', 'Preferencias': 'coffee', 'Condicional 0/1': 'rain',
+    'Conversación': 'speech', 'Personalizado': 'books'
+  };
+
+  const EMOJI_TO_SCENE = {
+    '👋': 'hello', '🙋': 'hello', '🤝': 'hello', '🙏': 'hello', '🥹': 'hello', '👍': 'hello', '🌻': 'hello',
+    '🪪': 'profile', '👤': 'profile', '🧑‍🎓': 'profile', '🌎': 'travel', '🗺️': 'map', '🇺🇸': 'profile',
+    '😊': 'chat', '😄': 'chat', '🤗': 'chat', '🥳': 'celebration', '🎉': 'celebration', '🗣️': 'chat', '💬': 'chat', '🔁': 'chat',
+    '🚫': 'chat', '❌': 'chat', '🙅': 'chat', '😠': 'chat', '😔': 'sleep', '🥱': 'sleep', '😴': 'sleep', '🛌': 'sleep', '🛏️': 'sleep',
+    '❓': 'questions', '🤔': 'questions', '🤷': 'questions', '🔤': 'study', '🆘': 'questions',
+    '⌚': 'time', '🕒': 'time', '🕢': 'time', '⏰': 'time', '⏳': 'time', '⏱️': 'time', '🕕': 'time',
+    '📅': 'calendar', '📆': 'calendar', '🗓️': 'calendar',
+    '☕': 'coffee', '🍵': 'coffee', '🥤': 'coffee', '💧': 'coffee', '🥛': 'coffee', '🍽️': 'coffee', '🍳': 'coffee', '🥞': 'coffee', '🥗': 'coffee', '🥡': 'coffee', '🍲': 'coffee', '🍔': 'coffee', '🥪': 'coffee', '🍕': 'coffee',
+    '🍎': 'coffee', '🍏': 'coffee', '🍅': 'coffee',
+    '👨‍👩‍👧': 'family', '👨‍👩‍👧‍👦': 'family', '👶': 'family', '💍': 'family', '🐶': 'pet',
+    '🏠': 'home', '🏡': 'houses', '🏢': 'work', '💼': 'work', '💻': 'work', '📋': 'work',
+    '📚': 'book', '📖': 'book', '📜': 'book', '📝': 'study', '🔢': 'study',
+    '🚗': 'car', '🚙': 'car', '🚌': 'map', '🚦': 'map', '➡️': 'map', '⬆️': 'map', '⬅️': 'map', '🚶': 'map',
+    '✈️': 'travel', '🛫': 'travel', '🌴': 'travel', '🗼': 'travel',
+    '☀️': 'sunny', '🌤️': 'sunny', '🥵': 'sunny', '🌧️': 'weather', '☔': 'weather', '🥶': 'weather',
+    '🎬': 'movie', '🎸': 'music', '🏆': 'winners', '✨': 'winners', '📏': 'winners',
+    '🩺': 'doctor', '🏥': 'doctor', '🤕': 'doctor', '🦶': 'doctor', '🏋️': 'workout', '🚴': 'bike', '🏊': 'workout',
+    '🎂': 'birthday', '🎈': 'birthday', '🎁': 'gift', '💐': 'gift',
+    '💰': 'wallet', '💵': 'wallet', '💳': 'card',
+    '📱': 'phone', '📞': 'phone', '📧': 'mail', '📭': 'mail',
+    '🛍️': 'shopping', '🛒': 'shopping', '🏷️': 'shopping', '👜': 'shopping', '🏬': 'shopping', '👕': 'shopping', '🧥': 'shopping', '👟': 'shopping',
+    '🔑': 'home', '📍': 'map', '🎒': 'travel', '💺': 'car', '🧠': 'study'
+  };
+
+  const CATEGORY_TO_SCENE = {
+    'Saludos': 'hello', 'Cortesía': 'hello', 'Presentación': 'profile',
+    'Verbo To Be': 'chat', 'Negación': 'chat', 'Preguntas': 'questions',
+    'Tiempo': 'time', 'Números': 'time', 'Comida': 'coffee',
+    'Familia': 'family', 'Objetos': 'home', 'Colores': 'car',
+    'Rutina': 'work', 'Lugares': 'houses', 'Habilidad': 'study',
+    'Clima': 'sunny', 'Pasado Simple': 'movie', 'Pasado To Be': 'sleep',
+    'Futuro (Going to)': 'travel', 'Futuro (Will)': 'phone', 'Planes': 'calendar',
+    'Comparativos': 'winners', 'Superlativos': 'winners', 'Cuantificadores': 'book',
+    'Descripciones': 'shopping', 'Modales': 'doctor', 'Presente Continuo': 'work',
+    'Presente Perfecto': 'travel', 'Frecuencia': 'coffee', 'Conectores': 'weather',
+    'Restaurante': 'coffee', 'Direcciones': 'map', 'Trabajo': 'work',
+    'Compras': 'shopping', 'Salud': 'doctor', 'Tiempo libre': 'music',
+    'Posesión': 'home', 'Preferencias': 'coffee', 'Condicional 0/1': 'weather',
+    'Conversación': 'chat', 'Personalizado': 'study'
+  };
+
+  function renderSceneImg(container, sceneName, fallbackEmoji, imgClass, wrapClass = '') {
+    container.textContent = '';
+    if (!sceneName) {
+      container.textContent = fallbackEmoji || '📝';
+      return;
+    }
+    if (wrapClass) container.classList.add(wrapClass);
+    const img = document.createElement('img');
+    img.src = `./assets/scenes/${sceneName}.svg`;
+    img.alt = '';
+    img.className = imgClass;
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      if (wrapClass) container.classList.remove(wrapClass);
+      container.textContent = fallbackEmoji || '📝';
+    }, { once: true });
+    container.appendChild(img);
+  }
+
+  function renderVisualIcon(container, emoji, category, sizeClass, scene = '') {
+    container.textContent = '';
+    const resolvedScene = scene || EMOJI_TO_SCENE[emoji] || CATEGORY_TO_SCENE[category] || '';
+    if (resolvedScene) {
+      const wrap = document.createElement('div');
+      wrap.className = 'prompt-scene-wrap';
+      renderSceneImg(wrap, resolvedScene, emoji, 'scene-img-lg');
+      container.appendChild(wrap);
+      return;
+    }
+    const iconName = EMOJI_TO_ICON[emoji] || CATEGORY_TO_ICON[category] || null;
+    if (!iconName) {
+      container.textContent = emoji || '📝';
+      return;
+    }
+    const img = document.createElement('img');
+    img.src = `./assets/icons/${iconName}.svg`;
+    img.alt = '';
+    img.className = sizeClass;
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      container.textContent = emoji || '📝';
+    }, { once: true });
+    container.appendChild(img);
+  }
+
   const CONTRACTIONS = [
     [/\bi'm\b/g, 'i am'],
     [/\byou're\b/g, 'you are'],
@@ -35,19 +169,19 @@
   // Definición de unidades ordenadas por nivel
   const UNITS = {
     a1: [
-      { id: 'a1-u1', num: 1, title: 'Saludos y Cortesía', icon: '👋', desc: 'Hola, buenos días, gracias y por favor.', categories: ['Saludos', 'Cortesía'] },
-      { id: 'a1-u2', num: 2, title: 'Presentación', icon: '🪪', desc: 'Tu nombre, de dónde eres y conocer gente.', categories: ['Presentación'] },
-      { id: 'a1-u3', num: 3, title: 'Verbo To Be y Negación', icon: '🍔', desc: 'Estados básicos, edad, hambre, sed y decir que no.', categories: ['Verbo To Be', 'Negación'] },
-      { id: 'a1-u4', num: 4, title: 'Preguntas y Tiempo', icon: '⌚', desc: 'Dónde está algo, precios y qué hora es.', categories: ['Preguntas', 'Tiempo', 'Números'] },
-      { id: 'a1-u5', num: 5, title: 'Comida, Familia y Objetos', icon: '🍎', desc: 'Gustos, posesiones, colores y cosas cotidianas.', categories: ['Comida', 'Familia', 'Objetos', 'Colores'] },
-      { id: 'a1-u6', num: 6, title: 'Rutina, Lugares y Clima', icon: '☀️', desc: 'Trabajo, estudio, transporte y el tiempo.', categories: ['Rutina', 'Lugares', 'Habilidad', 'Clima'] }
+      { id: 'a1-u1', num: 1, title: 'Saludos y Cortesía', icon: '👋', scene: 'hello', desc: 'Hola, buenos días, gracias y por favor.', categories: ['Saludos', 'Cortesía'] },
+      { id: 'a1-u2', num: 2, title: 'Presentación', icon: '🪪', scene: 'profile', desc: 'Tu nombre, de dónde eres y conocer gente.', categories: ['Presentación'] },
+      { id: 'a1-u3', num: 3, title: 'Verbo To Be y Negación', icon: '🍔', scene: 'chat', desc: 'Estados básicos, edad, hambre, sed y decir que no.', categories: ['Verbo To Be', 'Negación'] },
+      { id: 'a1-u4', num: 4, title: 'Preguntas y Tiempo', icon: '⌚', scene: 'questions', desc: 'Dónde está algo, precios y qué hora es.', categories: ['Preguntas', 'Tiempo', 'Números'] },
+      { id: 'a1-u5', num: 5, title: 'Comida, Familia y Objetos', icon: '🍎', scene: 'coffee', desc: 'Gustos, posesiones, colores y cosas cotidianas.', categories: ['Comida', 'Familia', 'Objetos', 'Colores'] },
+      { id: 'a1-u6', num: 6, title: 'Rutina, Lugares y Clima', icon: '☀️', scene: 'weather', desc: 'Trabajo, estudio, transporte y el tiempo.', categories: ['Rutina', 'Lugares', 'Habilidad', 'Clima'] }
     ],
     a2: [
-      { id: 'a2-u1', num: 1, title: 'Pasado Simple', icon: '🎬', desc: 'Hablar de lo que hiciste ayer y verbos irregulares.', categories: ['Pasado Simple', 'Pasado To Be'] },
-      { id: 'a2-u2', num: 2, title: 'Planes y Futuro', icon: '✈️', desc: 'Usar going to y will para el futuro.', categories: ['Futuro (Going to)', 'Futuro (Will)', 'Planes'] },
-      { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
-      { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
-      { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] }
+      { id: 'a2-u1', num: 1, title: 'Pasado Simple', icon: '🎬', scene: 'movie', desc: 'Hablar de lo que hiciste ayer y verbos irregulares.', categories: ['Pasado Simple', 'Pasado To Be'] },
+      { id: 'a2-u2', num: 2, title: 'Planes y Futuro', icon: '✈️', scene: 'travel', desc: 'Usar going to y will para el futuro.', categories: ['Futuro (Going to)', 'Futuro (Will)', 'Planes'] },
+      { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', scene: 'winners', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
+      { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', scene: 'doctor', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
+      { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', scene: 'shopping', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] }
     ]
   };
 
@@ -167,8 +301,11 @@
     bulkInput: $('bulk-input'),
     btnBulkImport: $('btn-bulk-import'),
     bulkMsg: $('bulk-msg'),
+    ankiFile: $('anki-file'),
+    ankiMsg: $('anki-msg'),
     customCount: $('custom-count'),
     customList: $('custom-list'),
+    btnExportAnki: $('btn-export-anki'),
     btnCustomClearAll: $('btn-custom-clear-all'),
     // Backup
     btnExportJson: $('btn-export-json'),
@@ -518,6 +655,7 @@
         num: 1,
         title: 'Mis Tarjetas',
         icon: '📝',
+        scene: 'study',
         desc: 'Tus frases y vocabulario propio.',
         categories: ['Personalizado']
       };
@@ -543,7 +681,12 @@
     const icon = document.createElement('div');
     icon.className = 'unit-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = unit.icon;
+    const sceneName = unit.scene || CATEGORY_TO_SCENE[unit.categories?.[0]];
+    if (sceneName) {
+      renderSceneImg(icon, sceneName, unit.icon, 'unit-scene-img', 'has-scene');
+    } else {
+      renderVisualIcon(icon, unit.icon, unit.categories?.[0], 'unit-svg');
+    }
 
     const body = document.createElement('div');
     body.className = 'unit-body';
@@ -676,7 +819,7 @@
     const currentIndex = Math.min(sessionDone + 1, sessionTotal);
     els.lessonCounter.textContent = `${currentIndex} / ${sessionTotal}`;
     els.cardBadge.textContent = `${currentCard.level} · ${currentCard.category}`;
-    els.cardEmoji.textContent = currentCard.emoji || '📝';
+    renderVisualIcon(els.cardEmoji, currentCard.emoji, currentCard.category, 'prompt-svg', currentCard.scene || '');
     els.cardPrompt.textContent = currentCard.es;
     els.btnSpeak.hidden = !enVoice;
 
@@ -1038,7 +1181,7 @@
       const icon = document.createElement('div');
       icon.className = 'unit-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = ach.icon;
+      renderVisualIcon(icon, ach.icon, '', 'unit-svg');
 
       const body = document.createElement('div');
       body.className = 'unit-body';
@@ -1199,6 +1342,7 @@
   function renderCustomList() {
     const list = state.customCards;
     els.customCount.textContent = String(list.length);
+    els.btnExportAnki.hidden = list.length === 0;
     els.btnCustomClearAll.hidden = list.length === 0;
     els.customList.textContent = '';
 
@@ -1352,12 +1496,163 @@
 
     if (added > 0) {
       els.bulkInput.value = '';
-      saveState();
+      if (!saveState()) {
+        showInlineMsg(els.bulkMsg, 'Espacio insuficiente en localStorage.');
+        return;
+      }
       renderCustomList();
       showInlineMsg(els.bulkMsg, `Se importaron ${added} tarjetas.`);
     } else {
       showInlineMsg(els.bulkMsg, 'No se detectaron líneas válidas (usa "español = inglés").');
     }
+  }
+
+  function stripSimpleHtml(raw) {
+    return String(raw || '')
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function parseDelimitedRow(line, delimiter) {
+    if (delimiter === '\t') {
+      return line.split('\t').map((cell) => stripSimpleHtml(cell));
+    }
+    const cells = [];
+    let current = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          current += '"';
+          i += 1;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === delimiter && !inQuotes) {
+        cells.push(stripSimpleHtml(current));
+        current = '';
+      } else {
+        current += ch;
+      }
+    }
+    cells.push(stripSimpleHtml(current));
+    return cells;
+  }
+
+  function parseAnkiImport(text) {
+    const cleanText = String(text || '').replace(/^\uFEFF/, '');
+    const rawLines = cleanText.split(/\r?\n/);
+    let forcedDelimiter = '';
+    const dataLines = [];
+
+    for (const line of rawLines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      if (trimmed.startsWith('#')) {
+        const lower = trimmed.toLowerCase();
+        if (lower.startsWith('#separator:tab')) forcedDelimiter = '\t';
+        else if (lower.startsWith('#separator:semicolon')) forcedDelimiter = ';';
+        else if (lower.startsWith('#separator:comma')) forcedDelimiter = ',';
+        continue;
+      }
+      dataLines.push(line);
+    }
+
+    if (dataLines.length === 0) return [];
+    const sample = dataLines[0];
+    const delimiter = forcedDelimiter || (sample.includes('\t') ? '\t' : (sample.split(';').length > sample.split(',').length ? ';' : ','));
+
+    const cards = [];
+    const headerWords = new Set(['es', 'español', 'espanol', 'front', 'pregunta', 'spanish']);
+    const backWords = new Set(['en', 'inglés', 'ingles', 'back', 'respuesta', 'english']);
+
+    dataLines.forEach((line, idx) => {
+      const cols = parseDelimitedRow(line, delimiter);
+      if (cols.length < 2) return;
+      const es = cols[0];
+      const en = cols[1];
+      if (!es || !en) return;
+      if (idx === 0 && headerWords.has(es.toLowerCase()) && backWords.has(en.toLowerCase())) {
+        return;
+      }
+      cards.push({
+        id: `anki-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+        level: 'Mío',
+        category: 'Personalizado',
+        emoji: '📝',
+        es: es.slice(0, 200),
+        en: en.slice(0, 200),
+        hint: (cols[2] || '').slice(0, 250),
+        example: (cols[3] || '').slice(0, 250)
+      });
+    });
+    return cards;
+  }
+
+  function handleAnkiImport(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      showInlineMsg(els.ankiMsg, 'El archivo supera el límite permitido (2 MB).');
+      els.ankiFile.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const imported = parseAnkiImport(String(reader.result || ''));
+      if (imported.length === 0) {
+        showInlineMsg(els.ankiMsg, 'No se detectaron tarjetas válidas (usa columnas español, inglés).');
+        els.ankiFile.value = '';
+        return;
+      }
+      state.customCards = [...imported.reverse(), ...state.customCards];
+      if (!saveState()) {
+        showInlineMsg(els.ankiMsg, 'Espacio insuficiente en localStorage.');
+        els.ankiFile.value = '';
+        return;
+      }
+      renderCustomList();
+      renderRoadmap();
+      showInlineMsg(els.ankiMsg, `Se importaron ${imported.length} tarjetas desde Anki.`);
+      els.ankiFile.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeCsvCell(value) {
+    const str = String(value || '');
+    if (/[",\r\n]/.test(str)) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  function exportAnkiCsv() {
+    if (!state.customCards.length) return;
+    const rows = [
+      ['es', 'en', 'hint', 'example'].join(','),
+      ...state.customCards.map((c) =>
+        [c.es, c.en, c.hint || '', c.example || ''].map(escapeCsvCell).join(',')
+      )
+    ];
+    const blob = new Blob([`\uFEFF${rows.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dayone-anki-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
   function exportBackup() {
@@ -1549,6 +1844,8 @@
     els.customForm.addEventListener('submit', handleCustomSubmit);
     els.btnCustomCancel.addEventListener('click', resetCustomForm);
     els.btnBulkImport.addEventListener('click', handleBulkImport);
+    els.ankiFile.addEventListener('change', handleAnkiImport);
+    els.btnExportAnki.addEventListener('click', exportAnkiCsv);
     setupTwoStepDanger(
       els.btnCustomClearAll,
       'Borrar todas',

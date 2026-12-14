@@ -34,9 +34,9 @@ Y abre `http://localhost:8080/`.
   - **Escribir:** escritura libre con tolerancia a signos de puntuación y contracciones (`don't` / `do not`, `I'm` / `I am`, etc.).
   - **Auto:** alterna progresivamente entre *Opciones*, *Bloques* y *Escribir* dentro de la sesión.
 - **Repetición Espaciada (SM-2):** cada acierto alarga el tiempo hasta el próximo repaso (1 día → 3 días → intervalo multiplicado). Si fallas, la tarjeta vuelve 2 turnos después.
-- **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **↻ Reintentar** tras fallar, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
+- **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **↻ Repetir** tras responder, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
 - **Mini-Logros y tarjetas PNG:** desbloquea 10 logros mientras avanzas y descarga tu tarjeta de progreso o logro en formato **PNG** para compartirla.
-- **Mazos propios y respaldo `.json`:** añade tarjetas una a una o pega listas (`español = inglés | pista`) en **Mis Mazos**, y exporta/importa todo tu progreso en **Respaldo**.
+- **Mazos propios, Anki y respaldo:** añade tarjetas, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt`)** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
 
 ## Consejos para aprovecharla mejor
 
@@ -58,6 +58,8 @@ Conviene tener claros estos límites de la versión actual:
 - `app.js` — Motor SM-2, modos de ejercicio, atajos de teclado, síntesis `en-US`, PWA y respaldo JSON.
 - `data/a1.js` — Mazo A1 (`window.DECK_A1`, 120 tarjetas).
 - `data/a2.js` — Mazo A2 (`window.DECK_A2`, 80 tarjetas).
+- `assets/icons/` — 36 iconos vectoriales reutilizables para tarjetas y logros.
+- `assets/scenes/` — 34 ilustraciones SVG modernas (unDraw) reutilizables para unidades, tarjetas y celebraciones.
 - `manifest.json`, `sw.js` e `icon.svg` — Configuración PWA offline.
 - `LICENSE` — Licencia GNU GPLv3.
 
@@ -68,3 +70,5 @@ Distribuido bajo la licencia **GNU General Public License v3.0 (GPLv3)**. Consul
 ## Créditos
 
 Proyecto abierto hecho con amor y cariño por **[Kenny Waddell](https://github.com/KennyWaddell/)**.
+
+Iconos vectoriales basados en [Twemoji](https://github.com/jdecked/twemoji) (**CC-BY 4.0**) e ilustraciones de escenas de [unDraw](https://undraw.co/) (código abierto).
