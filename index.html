@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DayOne — Plataforma ligera para aprender inglés A1 y A2 con repetición espaciada y ejercicios interactivos.">
+  <meta name="theme-color" content="#0f172a">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none';">
+  <title>DayOne — Inglés A1 &amp; A2</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="data/a1.js" defer></script>
+  <script src="data/a2.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button id="btn-home" class="brand brand-btn" type="button" aria-label="Volver a la ruta principal">
+        <span class="brand-badge" aria-hidden="true">D1</span>
+        <span class="brand-text">
+          <span class="brand-title">DayOne</span>
+          <span class="brand-sub">Inglés A1–A2</span>
+        </span>
+      </button>
+
+      <div class="hud" aria-label="Progreso y estadísticas">
+        <div class="hud-pill" title="Puntuación total">
+          <span aria-hidden="true">⭐</span>
+          <span id="hud-score">0</span>
+        </div>
+        <div class="hud-pill" title="Racha actual">
+          <span aria-hidden="true">🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <button id="hud-achievements-btn" class="hud-pill hud-pill-btn" type="button" title="Mini-logros y tarjeta compartible">
+          <span aria-hidden="true">🏆</span>
+          <span id="hud-achievements">0/10</span>
+        </button>
+        <button id="sfx-toggle" class="icon-btn" type="button" aria-label="Activar o silenciar efectos de sonido" title="Sonidos">
+          <span id="sfx-icon" aria-hidden="true">🔔</span>
+        </button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">
+          <span id="theme-icon" aria-hidden="true">☀️</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Vistas principales">
+      <button class="tab-btn is-active" type="button" data-view="study" aria-pressed="true">Ruta</button>
+      <button class="tab-btn" type="button" data-view="custom" aria-pressed="false">Mis Mazos</button>
+      <button class="tab-btn" type="button" data-view="guide" aria-pressed="false">Guía</button>
+      <button class="tab-btn" type="button" data-view="backup" aria-pressed="false">Respaldo</button>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- VISTA: RUTA Y PRÁCTICA -->
+    <section id="view-study" class="view is-active" aria-labelledby="study-heading">
+      <h2 id="study-heading" class="sr-only">Ruta de aprendizaje y práctica</h2>
+
+      <!-- Mapa de Unidades -->
+      <div id="roadmap-panel" class="roadmap-panel">
+        <div class="roadmap-head">
+          <div class="level-pills" role="group" aria-label="Seleccionar nivel">
+            <button class="level-pill is-active" type="button" data-level="a1">Nivel A1 · Básico</button>
+            <button class="level-pill" type="button" data-level="a2">Nivel A2 · Elemental</button>
+            <button class="level-pill" type="button" data-level="custom">Mis Tarjetas</button>
+          </div>
+          <button id="btn-random-mix" class="btn btn-secondary btn-sm" type="button" title="Mezclar tarjetas pendientes de este nivel">
+            <span aria-hidden="true">🎲</span> Repaso aleatorio
+          </button>
+        </div>
+
+        <div class="progress-wrap" aria-label="Progreso del nivel">
+          <div class="progress-meta">
+            <span id="progress-label">0 / 0 dominadas</span>
+            <span id="due-label">0 pendientes hoy</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="units-grid" class="units-grid" aria-label="Unidades del nivel"></div>
+      </div>
+
+      <!-- Sesión de lección activa -->
+      <div id="lesson-panel" class="lesson-panel" hidden>
+        <div class="lesson-topbar">
+          <button id="btn-back-roadmap" class="btn btn-secondary btn-sm" type="button">← Unidades</button>
+          <span id="lesson-title" class="lesson-title">Unidad 1 · Saludos</span>
+          <span id="lesson-counter" class="lesson-counter">1 / 5</span>
+        </div>
+
+        <!-- Estado vacío / Unidad completada -->
+        <div id="study-empty" class="card empty-state" hidden>
+          <p class="empty-emoji" aria-hidden="true">🎉</p>
+          <h3 id="empty-title">¡Unidad al día!</h3>
+          <p id="empty-desc">No tienes tarjetas pendientes en esta unidad por ahora.</p>
+          <div class="empty-actions">
+            <button id="btn-practice-anyway" class="btn btn-primary" type="button">Repasar otra vez</button>
+            <button id="btn-empty-back" class="btn btn-secondary" type="button">Volver a unidades</button>
+          </div>
+        </div>
+
+        <!-- Tarjeta de ejercicio -->
+        <article id="study-card" class="card exercise-card" aria-live="polite">
+          <div class="card-top">
+            <span id="card-badge" class="badge">A1 · Saludos</span>
+
+            <div class="mode-pills" role="group" aria-label="Modo de respuesta">
+              <button class="mode-pill is-active" type="button" data-mode="choice">Opciones</button>
+              <button class="mode-pill" type="button" data-mode="blocks">Bloques</button>
+              <button class="mode-pill" type="button" data-mode="type">Escribir</button>
+              <button class="mode-pill" type="button" data-mode="auto" title="Cambia automáticamente según tu progreso">Auto</button>
+            </div>
+
+            <div class="card-top-right">
+              <span id="card-attempts" class="attempts-badge" hidden>Errores: 0</span>
+              <button id="btn-speak" class="icon-btn icon-btn-sm" type="button" aria-label="Escuchar pronunciación (tecla R)" title="Escuchar (R)" hidden>
+                <span aria-hidden="true">🔊</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="prompt-area">
+            <div id="card-emoji" class="prompt-emoji" aria-hidden="true">👋</div>
+            <p class="prompt-hint-label">Traduce al inglés</p>
+            <p id="card-prompt" class="prompt-text">Hola, ¿cómo estás?</p>
+          </div>
+
+          <!-- Modo 1: Selección múltiple -->
+          <div id="mode-choice" class="exercise-area" hidden>
+            <div id="choice-grid" class="choice-grid" role="group" aria-label="Opciones de respuesta"></div>
+          </div>
+
+          <!-- Modo 2: Bloques -->
+          <div id="mode-blocks" class="exercise-area" hidden>
+            <div id="blocks-answer" class="blocks-zone blocks-answer" aria-label="Tu frase construida"></div>
+            <div id="blocks-bank" class="blocks-zone blocks-bank" aria-label="Palabras disponibles"></div>
+            <div class="blocks-actions">
+              <button id="btn-blocks-clear" class="btn btn-secondary btn-sm" type="button">Limpiar</button>
+              <button id="btn-blocks-check" class="btn btn-primary" type="button">Comprobar</button>
+            </div>
+          </div>
+
+          <!-- Modo 3: Escritura libre -->
+          <form id="mode-type" class="exercise-area" hidden>
+            <label for="type-input" class="type-label">Tu respuesta en inglés:</label>
+            <div class="type-row">
+              <input id="type-input" class="text-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej: Hello, how are you?">
+              <button id="btn-type-check" class="btn btn-primary" type="submit">Comprobar</button>
+            </div>
+          </form>
+
+          <!-- Feedback (Éxito / Error en rojo) -->
+          <div id="feedback-box" class="feedback-box" role="status" aria-live="assertive" hidden>
+            <p id="feedback-title" class="feedback-title"></p>
+            <p id="feedback-detail" class="feedback-detail"></p>
+          </div>
+
+          <!-- Tutor / Pista -->
+          <aside id="tutor-box" class="tutor-box" aria-label="Ayuda y explicación" hidden>
+            <div class="tutor-header">
+              <span aria-hidden="true">💡</span>
+              <strong id="tutor-title">Pista y explicación</strong>
+            </div>
+            <p id="tutor-why" class="tutor-row"></p>
+            <p id="tutor-suggestion" class="tutor-row"></p>
+            <p id="tutor-example" class="tutor-row"></p>
+          </aside>
+
+          <div class="card-footer-actions">
+            <span id="kbd-legend" class="kbd-legend">Atajos: 1–4 elegir · Enter continuar</span>
+            <div class="footer-btns">
+              <button id="btn-hint" class="btn btn-secondary btn-sm" type="button">💡 Pista</button>
+              <button id="btn-reveal" class="btn btn-secondary btn-sm" type="button">👁️ Ver respuesta</button>
+              <button id="btn-retry" class="btn btn-secondary" type="button" hidden>↻ Reintentar</button>
+              <button id="btn-next" class="btn btn-primary" type="button" hidden>Siguiente →</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA: MIS MAZOS -->
+    <section id="view-custom" class="view" aria-labelledby="custom-heading" hidden>
+      <div class="section-head">
+        <h2 id="custom-heading">Mis Mazos Personalizados</h2>
+        <p class="section-desc">Crea tus propias tarjetas o pega una lista rápida.</p>
+      </div>
+
+      <div class="grid-two">
+        <form id="custom-form" class="card form-card">
+          <h3 id="custom-form-title">Nueva tarjeta</h3>
+          <input type="hidden" id="custom-edit-id" value="">
+
+          <div class="field">
+            <label for="custom-es">Español (pregunta) *</label>
+            <input id="custom-es" class="text-input" type="text" required placeholder="Ej: Tengo hambre">
+          </div>
+
+          <div class="field">
+            <label for="custom-en">Inglés (respuesta) *</label>
+            <input id="custom-en" class="text-input" type="text" required placeholder="Ej: I am hungry">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="custom-emoji">Emoji (opcional)</label>
+              <input id="custom-emoji" class="text-input" type="text" maxlength="4" placeholder="🍔">
+            </div>
+            <div class="field">
+              <label for="custom-hint">Pista / Por qué (opcional)</label>
+              <input id="custom-hint" class="text-input" type="text" placeholder="En inglés se usa 'to be', no 'have'">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="custom-example">Ejemplo (opcional)</label>
+            <input id="custom-example" class="text-input" type="text" placeholder="I am hungry, let's eat! — Tengo hambre, ¡comamos!">
+          </div>
+
+          <div class="form-actions">
+            <button id="btn-custom-save" class="btn btn-primary" type="submit">Guardar tarjeta</button>
+            <button id="btn-custom-cancel" class="btn btn-secondary" type="button" hidden>Cancelar</button>
+          </div>
+          <p id="custom-form-msg" class="inline-msg" role="status" hidden></p>
+        </form>
+
+        <div class="card form-card">
+          <h3>Importación rápida (texto plano)</h3>
+          <p class="field-help">Una línea por tarjeta: <code>español = inglés</code> o <code>español = inglés | pista</code></p>
+          <label for="bulk-input" class="sr-only">Lista de tarjetas en texto plano</label>
+          <textarea id="bulk-input" class="text-input textarea" rows="6" placeholder="buenos días = good morning&#10;tengo sed = I am thirsty | Se usa 'to be', no 'have'"></textarea>
+          <div class="form-actions">
+            <button id="btn-bulk-import" class="btn btn-primary" type="button">Importar lista</button>
+          </div>
+          <p id="bulk-msg" class="inline-msg" role="status" hidden></p>
+        </div>
+      </div>
+
+      <div class="card list-card">
+        <div class="list-header">
+          <h3>Tarjetas guardadas (<span id="custom-count">0</span>)</h3>
+          <button id="btn-custom-clear-all" class="btn btn-danger btn-sm" type="button" hidden>Borrar todas</button>
+        </div>
+        <div id="custom-list" class="custom-list"></div>
+      </div>
+    </section>
+
+    <!-- VISTA: RESPALDO -->
+    <section id="view-backup" class="view" aria-labelledby="backup-heading" hidden>
+      <div class="section-head">
+        <h2 id="backup-heading">Respaldo y Portabilidad</h2>
+        <p class="section-desc">Tu progreso, racha, puntuación y mazos propios se guardan localmente en este navegador.</p>
+      </div>
+
+      <div class="grid-two">
+        <div class="card form-card">
+          <h3>Exportar respaldo (.json)</h3>
+          <p class="field-help">Descarga un archivo con todo tu progreso SM-2 y tarjetas personalizadas para llevarlo a otro equipo o navegador.</p>
+          <button id="btn-export-json" class="btn btn-primary" type="button">Descargar respaldo .json</button>
+        </div>
+
+        <div class="card form-card">
+          <h3>Importar respaldo (.json)</h3>
+          <p class="field-help">Selecciona un archivo <code>.json</code> exportado previamente desde DayOne.</p>
+          <label for="import-file" class="sr-only">Seleccionar archivo JSON de respaldo</label>
+          <input id="import-file" class="file-input" type="file" accept=".json,application/json">
+          <p id="backup-msg" class="inline-msg" role="status" hidden></p>
+        </div>
+      </div>
+
+      <div class="card form-card danger-zone">
+        <h3>Reiniciar progreso</h3>
+        <p class="field-help">Borra tu puntuación, racha y el historial de repetición espaciada (mantiene tus tarjetas personalizadas).</p>
+        <button id="btn-reset-progress" class="btn btn-danger" type="button">Reiniciar progreso de estudio</button>
+        <p id="reset-msg" class="inline-msg" role="status" hidden></p>
+      </div>
+    </section>
+
+    <!-- VISTA: GUÍA -->
+    <section id="view-guide" class="view" aria-labelledby="guide-heading" hidden>
+      <div class="section-head">
+        <h2 id="guide-heading">Cómo funciona DayOne</h2>
+        <p class="section-desc">Aprende inglés americano (A1–A2) con sesiones cortas, recuerdo activo y repaso inteligente.</p>
+      </div>
+
+      <div class="grid-two">
+        <article class="card form-card">
+          <h3>1. Ruta y 3 modos (Active Recall)</h3>
+          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1 en orden progresivo, o usa <strong>Repaso aleatorio</strong> para mezclar tarjetas pendientes.</p>
+          <ul class="guide-list">
+            <li><strong>Opciones:</strong> elige entre 4 respuestas (teclas <kbd>1</kbd>–<kbd>4</kbd>).</li>
+            <li><strong>Bloques:</strong> ordena las palabras de la frase.</li>
+            <li><strong>Escribir:</strong> escribe tú mismo la traducción (acepta contracciones como <code>don't</code> / <code>do not</code>).</li>
+            <li><strong>Auto:</strong> sube de dificultad conforme dominas cada tarjeta.</li>
+          </ul>
+        </article>
+
+        <article class="card form-card">
+          <h3>2. Repetición Espaciada (SM-2)</h3>
+          <p class="field-help">Cada frase es una tarjeta de memoria (<em>flashcard</em>) con su propio intervalo:</p>
+          <ul class="guide-list">
+            <li><strong>1.º acierto:</strong> vuelve en <strong>1 día</strong>.</li>
+            <li><strong>2.º acierto:</strong> vuelve en <strong>3 días</strong> (se marca como <em>dominada</em>).</li>
+            <li><strong>3.º+ acierto:</strong> el intervalo crece de forma automática.</li>
+            <li><strong>Si fallas:</strong> la tarjeta vuelve 2 turnos después, puedes pulsar <strong>↻ Reintentar</strong> al instante, y al <strong>3.º fallo</strong> se abre el <strong>Tutor</strong> con el porqué y un ejemplo.</li>
+          </ul>
+        </article>
+
+        <article class="card form-card">
+          <h3>3. Uso offline e instalación (PWA)</h3>
+          <p class="field-help">Todo tu progreso se guarda en el navegador sin cuentas. Si usas otro navegador o equipo, exporta tu <code>.json</code> en <strong>Respaldo</strong>.</p>
+          <p class="field-help" id="pwa-status-text">Cuando visites DayOne desde web (GitHub Pages o Netlify), podrás instalarla como app y usarla sin internet.</p>
+          <button id="btn-install-pwa" class="btn btn-primary" type="button" hidden>📲 Instalar DayOne como App</button>
+        </article>
+
+        <article class="card form-card">
+          <h3>4. Consejos rápidos</h3>
+          <ul class="guide-list">
+            <li>Estudia <strong>10–15 minutos al día</strong> mejor que 2 horas seguidas un domingo.</li>
+            <li>Cambia al modo <strong>Escribir</strong> en cuanto te sientas cómodo con una unidad.</li>
+            <li>Crea tarjetas con frases de tu trabajo o vida diaria en <strong>Mis Mazos</strong>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- VISTA: LOGROS Y TARJETA COMPARTIBLE -->
+    <section id="view-achievements" class="view" aria-labelledby="achievements-heading" hidden>
+      <div class="section-head achievements-head">
+        <div>
+          <h2 id="achievements-heading">Mini-Logros</h2>
+          <p class="section-desc">Desbloquea metas mientras avanzas y descarga tu tarjeta en PNG para compartir.</p>
+        </div>
+        <button id="btn-share-summary-png" class="btn btn-primary" type="button">📸 Descargar tarjeta PNG</button>
+      </div>
+
+      <div id="achievements-grid" class="units-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>DayOne</strong> — Proyecto abierto hecho con amor y cariño por <a href="https://github.com/KennyWaddell/" target="_blank" rel="noopener noreferrer">Kenny Waddell</a></p>
+  </footer>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+</body>
+</html>

@@ -1,0 +1,1566 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'dayone_state_v1';
+  const DAY_MS = 86400000;
+  const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+  const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+  const msgTimers = new WeakMap();
+
+  const CONTRACTIONS = [
+    [/\bi'm\b/g, 'i am'],
+    [/\byou're\b/g, 'you are'],
+    [/\bhe's\b/g, 'he is'],
+    [/\bshe's\b/g, 'she is'],
+    [/\bit's\b/g, 'it is'],
+    [/\bwe're\b/g, 'we are'],
+    [/\bthey're\b/g, 'they are'],
+    [/\bmy name's\b/g, 'my name is'],
+    [/\bwhere's\b/g, 'where is'],
+    [/\bdon't\b/g, 'do not'],
+    [/\bdoesn't\b/g, 'does not'],
+    [/\bdidn't\b/g, 'did not'],
+    [/\bisn't\b/g, 'is not'],
+    [/\baren't\b/g, 'are not'],
+    [/\bwasn't\b/g, 'was not'],
+    [/\bweren't\b/g, 'were not'],
+    [/\bcan't\b/g, 'cannot'],
+    [/\bwon't\b/g, 'will not'],
+    [/\bi've\b/g, 'i have'],
+    [/\bi'll\b/g, 'i will'],
+    [/\bi'd\b/g, 'i would'],
+    [/\bo'clock\b/g, 'o clock']
+  ];
+
+  // Definición de unidades ordenadas por nivel
+  const UNITS = {
+    a1: [
+      { id: 'a1-u1', num: 1, title: 'Saludos y Cortesía', icon: '👋', desc: 'Hola, buenos días, gracias y por favor.', categories: ['Saludos', 'Cortesía'] },
+      { id: 'a1-u2', num: 2, title: 'Presentación', icon: '🪪', desc: 'Tu nombre, de dónde eres y conocer gente.', categories: ['Presentación'] },
+      { id: 'a1-u3', num: 3, title: 'Verbo To Be y Negación', icon: '🍔', desc: 'Estados básicos, edad, hambre, sed y decir que no.', categories: ['Verbo To Be', 'Negación'] },
+      { id: 'a1-u4', num: 4, title: 'Preguntas y Tiempo', icon: '⌚', desc: 'Dónde está algo, precios y qué hora es.', categories: ['Preguntas', 'Tiempo', 'Números'] },
+      { id: 'a1-u5', num: 5, title: 'Comida, Familia y Objetos', icon: '🍎', desc: 'Gustos, posesiones, colores y cosas cotidianas.', categories: ['Comida', 'Familia', 'Objetos', 'Colores'] },
+      { id: 'a1-u6', num: 6, title: 'Rutina, Lugares y Clima', icon: '☀️', desc: 'Trabajo, estudio, transporte y el tiempo.', categories: ['Rutina', 'Lugares', 'Habilidad', 'Clima'] }
+    ],
+    a2: [
+      { id: 'a2-u1', num: 1, title: 'Pasado Simple', icon: '🎬', desc: 'Hablar de lo que hiciste ayer y verbos irregulares.', categories: ['Pasado Simple', 'Pasado To Be'] },
+      { id: 'a2-u2', num: 2, title: 'Planes y Futuro', icon: '✈️', desc: 'Usar going to y will para el futuro.', categories: ['Futuro (Going to)', 'Futuro (Will)', 'Planes'] },
+      { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
+      { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
+      { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] }
+    ]
+  };
+
+  const defaultState = () => ({
+    theme: 'dark',
+    soundEnabled: true,
+    deck: 'a1',
+    mode: 'auto',
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    typeCorrectCount: 0,
+    progress: {},
+    customCards: []
+  });
+
+  let state = loadState();
+  let activeUnit = null; // null = repaso aleatorio, o objeto unidad
+  let sessionQueue = [];
+  let sessionTotal = 0;
+  let sessionDone = 0;
+  let celebratedThisSession = false;
+  let autoStep = 0;
+  let currentCard = null;
+  let currentMode = 'choice';
+  let cardAnswered = false;
+  let requeuedCurrent = false;
+  let sessionErrors = {};
+  let practiceAnyway = false;
+  let enVoice = null;
+  let deferredInstallPrompt = null;
+  let audioCtx = null;
+  let resetRevealBtn = () => {};
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    btnHome: $('btn-home'),
+    hudScore: $('hud-score'),
+    hudStreak: $('hud-streak'),
+    hudAchievementsBtn: $('hud-achievements-btn'),
+    hudAchievements: $('hud-achievements'),
+    sfxToggle: $('sfx-toggle'),
+    sfxIcon: $('sfx-icon'),
+    themeToggle: $('theme-toggle'),
+    themeIcon: $('theme-icon'),
+    confettiLayer: $('confetti-layer'),
+    tabBtns: Array.from(document.querySelectorAll('.tab-btn')),
+    views: {
+      study: $('view-study'),
+      custom: $('view-custom'),
+      guide: $('view-guide'),
+      backup: $('view-backup'),
+      achievements: $('view-achievements')
+    },
+    roadmapPanel: $('roadmap-panel'),
+    levelPills: Array.from(document.querySelectorAll('.level-pill')),
+    btnRandomMix: $('btn-random-mix'),
+    unitsGrid: $('units-grid'),
+    progressLabel: $('progress-label'),
+    dueLabel: $('due-label'),
+    progressBarWrap: $('progress-bar-wrap'),
+    progressFill: $('progress-fill'),
+    lessonPanel: $('lesson-panel'),
+    btnBackRoadmap: $('btn-back-roadmap'),
+    lessonTitle: $('lesson-title'),
+    lessonCounter: $('lesson-counter'),
+    studyEmpty: $('study-empty'),
+    emptyTitle: $('empty-title'),
+    emptyDesc: $('empty-desc'),
+    btnPracticeAnyway: $('btn-practice-anyway'),
+    btnEmptyBack: $('btn-empty-back'),
+    studyCard: $('study-card'),
+    cardBadge: $('card-badge'),
+    modePills: Array.from(document.querySelectorAll('.mode-pill')),
+    cardAttempts: $('card-attempts'),
+    btnSpeak: $('btn-speak'),
+    cardEmoji: $('card-emoji'),
+    cardPrompt: $('card-prompt'),
+    modeChoice: $('mode-choice'),
+    choiceGrid: $('choice-grid'),
+    modeBlocks: $('mode-blocks'),
+    blocksAnswer: $('blocks-answer'),
+    blocksBank: $('blocks-bank'),
+    btnBlocksClear: $('btn-blocks-clear'),
+    btnBlocksCheck: $('btn-blocks-check'),
+    modeType: $('mode-type'),
+    typeInput: $('type-input'),
+    btnTypeCheck: $('btn-type-check'),
+    feedbackBox: $('feedback-box'),
+    feedbackTitle: $('feedback-title'),
+    feedbackDetail: $('feedback-detail'),
+    tutorBox: $('tutor-box'),
+    tutorTitle: $('tutor-title'),
+    tutorWhy: $('tutor-why'),
+    tutorSuggestion: $('tutor-suggestion'),
+    tutorExample: $('tutor-example'),
+    kbdLegend: $('kbd-legend'),
+    btnHint: $('btn-hint'),
+    btnReveal: $('btn-reveal'),
+    btnRetry: $('btn-retry'),
+    btnNext: $('btn-next'),
+    achievementsGrid: $('achievements-grid'),
+    btnShareSummaryPng: $('btn-share-summary-png'),
+    // Custom
+    customForm: $('custom-form'),
+    customFormTitle: $('custom-form-title'),
+    customEditId: $('custom-edit-id'),
+    customEs: $('custom-es'),
+    customEn: $('custom-en'),
+    customEmoji: $('custom-emoji'),
+    customHint: $('custom-hint'),
+    customExample: $('custom-example'),
+    btnCustomCancel: $('btn-custom-cancel'),
+    customFormMsg: $('custom-form-msg'),
+    bulkInput: $('bulk-input'),
+    btnBulkImport: $('btn-bulk-import'),
+    bulkMsg: $('bulk-msg'),
+    customCount: $('custom-count'),
+    customList: $('custom-list'),
+    btnCustomClearAll: $('btn-custom-clear-all'),
+    // Backup
+    btnExportJson: $('btn-export-json'),
+    importFile: $('import-file'),
+    backupMsg: $('backup-msg'),
+    btnResetProgress: $('btn-reset-progress'),
+    resetMsg: $('reset-msg'),
+    btnInstallPwa: $('btn-install-pwa'),
+    pwaStatusText: $('pwa-status-text')
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return sanitizeState(JSON.parse(raw));
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function sanitizeState(raw) {
+    const base = defaultState();
+    if (!raw || typeof raw !== 'object') return base;
+    if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
+    if (typeof raw.soundEnabled === 'boolean') base.soundEnabled = raw.soundEnabled;
+    if (['a1', 'a2', 'custom'].includes(raw.deck)) base.deck = raw.deck;
+    if (['auto', 'choice', 'blocks', 'type'].includes(raw.mode)) base.mode = raw.mode;
+    if (typeof raw.score === 'number' && Number.isFinite(raw.score) && raw.score >= 0) {
+      base.score = Math.floor(raw.score);
+    }
+    if (typeof raw.streak === 'number' && Number.isFinite(raw.streak) && raw.streak >= 0) {
+      base.streak = Math.floor(raw.streak);
+    }
+    if (typeof raw.bestStreak === 'number' && Number.isFinite(raw.bestStreak) && raw.bestStreak >= 0) {
+      base.bestStreak = Math.floor(raw.bestStreak);
+    }
+    if (typeof raw.typeCorrectCount === 'number' && Number.isFinite(raw.typeCorrectCount) && raw.typeCorrectCount >= 0) {
+      base.typeCorrectCount = Math.floor(raw.typeCorrectCount);
+    }
+    if (raw.progress && typeof raw.progress === 'object' && !Array.isArray(raw.progress)) {
+      for (const [k, v] of Object.entries(raw.progress)) {
+        if (FORBIDDEN_KEYS.has(k)) continue;
+        if (v && typeof v === 'object' && typeof v.nextReview === 'number') {
+          base.progress[k] = {
+            interval: Number(v.interval) || 0,
+            easeFactor: Math.max(1.3, Number(v.easeFactor) || 2.5),
+            repetitions: Math.max(0, Number(v.repetitions) || 0),
+            nextReview: Number(v.nextReview) || 0
+          };
+        }
+      }
+    }
+    if (Array.isArray(raw.customCards)) {
+      base.customCards = raw.customCards
+        .filter((c) => c && typeof c.id === 'string' && typeof c.es === 'string' && typeof c.en === 'string')
+        .map((c) => ({
+          id: c.id.slice(0, 64),
+          level: 'Mío',
+          category: 'Personalizado',
+          emoji: typeof c.emoji === 'string' ? c.emoji.slice(0, 8) : '📝',
+          es: c.es.trim().slice(0, 200),
+          en: c.en.trim().slice(0, 200),
+          hint: typeof c.hint === 'string' ? c.hint.trim().slice(0, 250) : '',
+          example: typeof c.example === 'string' ? c.example.trim().slice(0, 250) : ''
+        }))
+        .filter((c) => c.es && c.en);
+    }
+    return base;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function normalizeText(str) {
+    let s = String(str || '')
+      .toLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .trim();
+
+    for (const [regex, replacement] of CONTRACTIONS) {
+      s = s.replace(regex, replacement);
+    }
+
+    return s
+      .replace(/[.,!?¡¿"';:()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isAnswerCorrect(userText, card) {
+    const normUser = normalizeText(userText);
+    if (!normUser) return false;
+    if (normUser === normalizeText(card.en)) return true;
+    if (Array.isArray(card.alts)) {
+      return card.alts.some((alt) => normalizeText(alt) === normUser);
+    }
+    return false;
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    els.themeIcon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme();
+    saveState();
+  }
+
+  function applySfxUI() {
+    els.sfxIcon.textContent = state.soundEnabled ? '🔔' : '🔕';
+    els.sfxToggle.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  }
+
+  function toggleSfx() {
+    state.soundEnabled = !state.soundEnabled;
+    applySfxUI();
+    saveState();
+    if (state.soundEnabled) playSfx('correct');
+  }
+
+  function playSfx(kind) {
+    if (!state.soundEnabled) return;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+      const now = audioCtx.currentTime;
+      const playTone = (freq, startOffset, duration, type = 'sine', peak = 0.12) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.0001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(peak, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      };
+
+      if (kind === 'correct') {
+        playTone(523.25, 0, 0.11, 'sine', 0.12);
+        playTone(659.25, 0.09, 0.16, 'sine', 0.14);
+      } else if (kind === 'wrong') {
+        playTone(196, 0, 0.12, 'triangle', 0.1);
+        playTone(146.83, 0.1, 0.18, 'triangle', 0.1);
+      } else if (kind === 'complete') {
+        playTone(523.25, 0, 0.14, 'triangle', 0.12);
+        playTone(659.25, 0.1, 0.14, 'triangle', 0.12);
+        playTone(783.99, 0.2, 0.16, 'triangle', 0.13);
+        playTone(1046.5, 0.31, 0.34, 'sine', 0.15);
+      }
+    } catch {
+      // Ignorar si Web Audio está bloqueado
+    }
+  }
+
+  function launchConfetti() {
+    if (!els.confettiLayer) return;
+    els.confettiLayer.textContent = '';
+    for (let i = 0; i < 24; i++) {
+      const piece = document.createElement('span');
+      piece.className = `confetti-piece confetti-c${i % 5} confetti-x${i % 10} confetti-d${i % 4}`;
+      els.confettiLayer.appendChild(piece);
+    }
+    setTimeout(() => {
+      if (els.confettiLayer) els.confettiLayer.textContent = '';
+    }, 2200);
+  }
+
+  function initSpeech() {
+    if (!('speechSynthesis' in window)) return;
+    const pickVoice = () => {
+      const voices = window.speechSynthesis.getVoices() || [];
+      enVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase() === 'en-us') ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        null;
+      if (enVoice && currentCard) {
+        els.btnSpeak.hidden = false;
+      }
+    };
+    pickVoice();
+    window.speechSynthesis.onvoiceschanged = pickVoice;
+  }
+
+  function speakCurrent() {
+    if (!currentCard || !enVoice || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(currentCard.en);
+    utter.voice = enVoice;
+    utter.lang = enVoice.lang;
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function getDeckCards(deckKey) {
+    const a1 = Array.isArray(window.DECK_A1) ? window.DECK_A1 : [];
+    const a2 = Array.isArray(window.DECK_A2) ? window.DECK_A2 : [];
+    const custom = state.customCards || [];
+    if (deckKey === 'a1') return a1;
+    if (deckKey === 'a2') return a2;
+    if (deckKey === 'custom') return custom;
+    return [...a1, ...a2, ...custom];
+  }
+
+  function getUnitCards(deckKey, unit) {
+    const cards = getDeckCards(deckKey);
+    if (!unit) return cards;
+    return cards.filter((c) => unit.categories.includes(c.category));
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function getDueStats(cards, now) {
+    let newCount = 0;
+    let reviewCount = 0;
+    let mastered = 0;
+    let practiced = 0;
+    for (const c of cards) {
+      const p = state.progress[c.id];
+      if (!p) {
+        newCount += 1;
+      } else {
+        practiced += 1;
+        if ((p.repetitions || 0) >= 2) mastered += 1;
+        if (p.nextReview <= now) reviewCount += 1;
+      }
+    }
+    return { newCount, reviewCount, due: newCount + reviewCount, mastered, practiced, total: cards.length };
+  }
+
+  function getAchievements() {
+    const a1 = getDeckCards('a1');
+    const a2 = getDeckCards('a2');
+    const now = Date.now();
+    const a1Stats = getDueStats(a1, now);
+    const a2Stats = getDueStats(a2, now);
+    const practicedTotal = Object.keys(state.progress).length;
+    const bestStreak = Math.max(state.bestStreak || 0, state.streak || 0);
+    const unitDone = ['a1', 'a2'].some((lvl) =>
+      (UNITS[lvl] || []).some((u) => {
+        const cards = getUnitCards(lvl, u);
+        const s = getDueStats(cards, now);
+        return s.total > 0 && s.mastered >= s.total;
+      })
+    );
+
+    return [
+      { id: 'first', icon: '🌱', title: 'Día Uno', desc: 'Practica tu primera tarjeta.', unlocked: practicedTotal >= 1 },
+      { id: 'streak10', icon: '🔥', title: 'Racha de 10', desc: 'Logra 10 aciertos seguidos.', unlocked: bestStreak >= 10 },
+      { id: 'explorer25', icon: '🦉', title: 'Explorador', desc: 'Practica 25 tarjetas distintas.', unlocked: practicedTotal >= 25 },
+      { id: 'writer15', icon: '✍️', title: 'Escritor Activo', desc: 'Acierta 15 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 15 },
+      { id: 'unit_done', icon: '🎯', title: 'Unidad Completa', desc: 'Domina al 100% cualquier unidad.', unlocked: unitDone },
+      { id: 'author5', icon: '📝', title: 'Autor Propio', desc: 'Crea al menos 5 tarjetas en Mis Mazos.', unlocked: (state.customCards || []).length >= 5 },
+      { id: 'score1000', icon: '🏅', title: 'Mil Puntos', desc: 'Alcanza 1,000 puntos totales.', unlocked: (state.score || 0) >= 1000 },
+      { id: 'writer50', icon: '⌨️', title: 'Escritor Pro', desc: 'Acierta 50 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 50 },
+      { id: 'master_a1', icon: '🇺🇸', title: 'Nivel A1 Completado', desc: `Domina las ${a1Stats.total} tarjetas de A1.`, unlocked: a1Stats.total > 0 && a1Stats.mastered >= a1Stats.total },
+      { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total }
+    ];
+  }
+
+  function updateHudAndProgress() {
+    els.hudScore.textContent = String(state.score);
+    els.hudStreak.textContent = String(state.streak);
+    const achievements = getAchievements();
+    const unlockedCount = achievements.filter((a) => a.unlocked).length;
+    els.hudAchievements.textContent = `${unlockedCount}/${achievements.length}`;
+
+    const now = Date.now();
+    const levelNames = {
+      a1: 'Nivel A1 · Básico',
+      a2: 'Nivel A2 · Elemental',
+      custom: 'Mis Tarjetas'
+    };
+    els.levelPills.forEach((pill) => {
+      const lvl = pill.dataset.level;
+      const stats = getDueStats(getDeckCards(lvl), now);
+      pill.textContent = `${levelNames[lvl]} (${stats.due})`;
+    });
+
+    const stats = getDueStats(getDeckCards(state.deck), now);
+    const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+
+    els.progressLabel.textContent = `${stats.mastered} / ${stats.total} dominadas`;
+    els.dueLabel.textContent = `${stats.newCount} nuevas · ${stats.reviewCount} repasos hoy`;
+    els.progressFill.style.width = `${pct}%`;
+    els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
+  }
+
+  function renderRoadmap() {
+    els.roadmapPanel.hidden = false;
+    els.lessonPanel.hidden = true;
+    els.levelPills.forEach((pill) => {
+      pill.classList.toggle('is-active', pill.dataset.level === state.deck);
+    });
+
+    updateHudAndProgress();
+    els.unitsGrid.textContent = '';
+
+    if (state.deck === 'custom') {
+      const custom = state.customCards || [];
+      if (custom.length === 0) {
+        const card = document.createElement('div');
+        card.className = 'card empty-state';
+        const p = document.createElement('p');
+        p.textContent = 'Aún no tienes tarjetas personalizadas. Créalas en la pestaña "Mis Mazos".';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-primary';
+        btn.textContent = 'Ir a Mis Mazos';
+        btn.addEventListener('click', () => switchView('custom'));
+        card.appendChild(p);
+        card.appendChild(btn);
+        els.unitsGrid.appendChild(card);
+        return;
+      }
+
+      const customUnit = {
+        id: 'custom-all',
+        num: 1,
+        title: 'Mis Tarjetas',
+        icon: '📝',
+        desc: 'Tus frases y vocabulario propio.',
+        categories: ['Personalizado']
+      };
+      els.unitsGrid.appendChild(createUnitCard(customUnit, custom));
+      return;
+    }
+
+    const units = UNITS[state.deck] || [];
+    units.forEach((unit) => {
+      const cards = getUnitCards(state.deck, unit);
+      els.unitsGrid.appendChild(createUnitCard(unit, cards));
+    });
+  }
+
+  function createUnitCard(unit, cards) {
+    const stats = getDueStats(cards, Date.now());
+    const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `unit-card${stats.total > 0 && stats.mastered === stats.total ? ' is-done' : ''}`;
+
+    const icon = document.createElement('div');
+    icon.className = 'unit-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = unit.icon;
+
+    const body = document.createElement('div');
+    body.className = 'unit-body';
+
+    const top = document.createElement('div');
+    top.className = 'unit-top';
+
+    const num = document.createElement('span');
+    num.className = 'unit-num';
+    num.textContent = `Unidad ${unit.num}`;
+
+    const status = document.createElement('span');
+    status.className = 'unit-status';
+    status.textContent = stats.due > 0
+      ? `${stats.practiced}/${stats.total} · ${stats.due} pendientes`
+      : `${stats.total}/${stats.total} · Al día ✓`;
+
+    top.appendChild(num);
+    top.appendChild(status);
+
+    const title = document.createElement('h3');
+    title.className = 'unit-title';
+    title.textContent = unit.title;
+
+    const desc = document.createElement('p');
+    desc.className = 'unit-desc';
+    desc.textContent = unit.desc;
+
+    const bar = document.createElement('div');
+    bar.className = 'unit-bar';
+    const fill = document.createElement('div');
+    fill.className = 'unit-bar-fill';
+    fill.style.width = `${pct}%`;
+    bar.appendChild(fill);
+
+    body.appendChild(top);
+    body.appendChild(title);
+    body.appendChild(desc);
+    body.appendChild(bar);
+
+    btn.appendChild(icon);
+    btn.appendChild(body);
+    btn.addEventListener('click', () => startSession(unit));
+    return btn;
+  }
+
+  function startSession(unit) {
+    activeUnit = unit; // null = repaso aleatorio
+    practiceAnyway = false;
+    els.roadmapPanel.hidden = true;
+    els.lessonPanel.hidden = false;
+    els.lessonTitle.textContent = unit ? `Unidad ${unit.num} · ${unit.title}` : `Repaso aleatorio (${state.deck.toUpperCase()})`;
+
+    buildSessionQueue();
+    renderNextCard();
+  }
+
+  function buildSessionQueue() {
+    const cards = activeUnit ? getUnitCards(state.deck, activeUnit) : getDeckCards(state.deck);
+    const now = Date.now();
+    const due = cards.filter((c) => {
+      const p = state.progress[c.id];
+      return !p || p.nextReview <= now;
+    });
+
+    if (due.length > 0) {
+      sessionQueue = activeUnit ? [...due] : shuffle([...due]);
+    } else if (practiceAnyway && cards.length > 0) {
+      sessionQueue = activeUnit ? [...cards] : shuffle([...cards]);
+    } else {
+      sessionQueue = [];
+    }
+
+    sessionTotal = sessionQueue.length;
+    sessionDone = 0;
+    celebratedThisSession = false;
+  }
+
+  function updateModePillsUI() {
+    els.modePills.forEach((pill) => {
+      pill.classList.toggle('is-active', pill.dataset.mode === state.mode);
+    });
+  }
+
+  function resolveMode() {
+    if (state.mode !== 'auto') return state.mode;
+    const cycle = ['choice', 'blocks', 'type'];
+    return cycle[autoStep % cycle.length];
+  }
+
+  function updateKbdLegend() {
+    const parts = [];
+    if (currentMode === 'choice') parts.push('1–4 elegir');
+    else if (currentMode === 'blocks') parts.push('Toca palabras en orden');
+    else parts.push('Enter comprobar');
+
+    if (cardAnswered) parts.push('Enter siguiente');
+    if (enVoice) parts.push('R audio');
+    els.kbdLegend.textContent = `Atajos: ${parts.join(' · ')}`;
+  }
+
+  function renderNextCard() {
+    updateHudAndProgress();
+    updateModePillsUI();
+    resetRevealBtn();
+
+    if (sessionQueue.length === 0) {
+      currentCard = null;
+      els.studyCard.hidden = true;
+      els.studyEmpty.hidden = false;
+      els.lessonCounter.textContent = `${sessionTotal} / ${sessionTotal}`;
+      if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
+        celebratedThisSession = true;
+        playSfx('complete');
+        launchConfetti();
+      }
+      return;
+    }
+
+    els.studyEmpty.hidden = true;
+    els.studyCard.hidden = false;
+
+    currentCard = sessionQueue.shift();
+    currentMode = resolveMode();
+    autoStep += 1;
+    cardAnswered = false;
+    requeuedCurrent = false;
+
+    const currentIndex = Math.min(sessionDone + 1, sessionTotal);
+    els.lessonCounter.textContent = `${currentIndex} / ${sessionTotal}`;
+    els.cardBadge.textContent = `${currentCard.level} · ${currentCard.category}`;
+    els.cardEmoji.textContent = currentCard.emoji || '📝';
+    els.cardPrompt.textContent = currentCard.es;
+    els.btnSpeak.hidden = !enVoice;
+
+    const errs = sessionErrors[currentCard.id] || 0;
+    if (errs > 0) {
+      els.cardAttempts.hidden = false;
+      els.cardAttempts.textContent = `Errores: ${errs}`;
+    } else {
+      els.cardAttempts.hidden = true;
+    }
+
+    els.feedbackBox.hidden = true;
+    els.feedbackBox.className = 'feedback-box';
+    els.tutorBox.hidden = true;
+    els.btnHint.hidden = false;
+    els.btnReveal.hidden = false;
+    els.btnRetry.hidden = true;
+    els.btnNext.hidden = true;
+
+    els.modeChoice.hidden = currentMode !== 'choice';
+    els.modeBlocks.hidden = currentMode !== 'blocks';
+    els.modeType.hidden = currentMode !== 'type';
+
+    if (currentMode === 'choice') {
+      renderChoiceMode(currentCard);
+    } else if (currentMode === 'blocks') {
+      renderBlocksMode(currentCard);
+    } else {
+      renderTypeMode();
+    }
+
+    if (errs >= 3) {
+      showTutorBox(currentCard, true);
+    }
+    updateKbdLegend();
+  }
+
+  function buildChoiceOptions(card) {
+    let distractors = Array.isArray(card.distractors) ? [...card.distractors] : [];
+    if (distractors.length < 3) {
+      const pool = getDeckCards('all')
+        .filter((c) => c.id !== card.id && normalizeText(c.en) !== normalizeText(card.en))
+        .map((c) => c.en);
+      shuffle(pool);
+      for (const item of pool) {
+        if (distractors.length >= 3) break;
+        if (!distractors.includes(item)) distractors.push(item);
+      }
+    }
+    const options = [
+      { text: card.en, correct: true },
+      ...distractors.slice(0, 3).map((d) => ({ text: d, correct: false }))
+    ];
+    return shuffle(options);
+  }
+
+  function renderChoiceMode(card) {
+    els.choiceGrid.textContent = '';
+    const options = buildChoiceOptions(card);
+    options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.dataset.correct = opt.correct ? '1' : '0';
+
+      const keySpan = document.createElement('span');
+      keySpan.className = 'choice-key';
+      keySpan.textContent = String(idx + 1);
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = opt.text;
+
+      btn.appendChild(keySpan);
+      btn.appendChild(textSpan);
+      btn.addEventListener('click', () => handleChoicePick(btn, opt.correct));
+      els.choiceGrid.appendChild(btn);
+    });
+  }
+
+  function handleChoicePick(btn, isCorrect) {
+    if (cardAnswered) return;
+    const buttons = Array.from(els.choiceGrid.querySelectorAll('.choice-btn'));
+    buttons.forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.correct === '1') b.classList.add('is-correct');
+    });
+    if (!isCorrect) btn.classList.add('is-wrong');
+    finalizeAttempt(isCorrect);
+  }
+
+  function buildBlockDecoys(card, targetWords) {
+    const targetLower = new Set(targetWords.map((w) => w.toLowerCase()));
+    const needed = targetWords.length <= 2 ? 3 : 2;
+    const pool = [];
+    const deckCards = getDeckCards(state.deck === 'custom' ? 'all' : state.deck);
+    for (const c of deckCards) {
+      if (c.id === card.id) continue;
+      const words = c.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+      for (const w of words) {
+        if (!targetLower.has(w.toLowerCase()) && !pool.some((p) => p.toLowerCase() === w.toLowerCase())) {
+          pool.push(w);
+        }
+      }
+    }
+    shuffle(pool);
+    return pool.slice(0, needed);
+  }
+
+  function renderBlocksMode(card) {
+    els.blocksAnswer.textContent = '';
+    els.blocksBank.textContent = '';
+    els.btnBlocksCheck.disabled = false;
+    els.btnBlocksClear.disabled = false;
+
+    const targetWords = card.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+    const decoys = buildBlockDecoys(card, targetWords);
+    const shuffled = shuffle([...targetWords, ...decoys]);
+    shuffled.forEach((word) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'word-chip';
+      chip.textContent = word;
+      chip.addEventListener('click', () => {
+        if (cardAnswered) return;
+        if (chip.parentElement === els.blocksBank) {
+          els.blocksAnswer.appendChild(chip);
+        } else {
+          els.blocksBank.appendChild(chip);
+        }
+      });
+      els.blocksBank.appendChild(chip);
+    });
+  }
+
+  function checkBlocksAnswer() {
+    if (cardAnswered || !currentCard) return;
+    const chosen = Array.from(els.blocksAnswer.querySelectorAll('.word-chip'))
+      .map((el) => el.textContent)
+      .join(' ');
+    if (!chosen) return;
+    els.btnBlocksCheck.disabled = true;
+    els.btnBlocksClear.disabled = true;
+    finalizeAttempt(isAnswerCorrect(chosen, currentCard));
+  }
+
+  function renderTypeMode() {
+    els.typeInput.value = '';
+    els.typeInput.disabled = false;
+    els.btnTypeCheck.disabled = false;
+    els.typeInput.focus();
+  }
+
+  function checkTypeAnswer(event) {
+    event.preventDefault();
+    if (cardAnswered) {
+      renderNextCard();
+      return;
+    }
+    if (!currentCard) return;
+    const val = els.typeInput.value.trim();
+    if (!val) return;
+    els.typeInput.disabled = true;
+    els.btnTypeCheck.disabled = true;
+    finalizeAttempt(isAnswerCorrect(val, currentCard));
+  }
+
+  function updateSm2(cardId, isCorrect) {
+    const prev = state.progress[cardId] || {
+      interval: 0,
+      easeFactor: 2.5,
+      repetitions: 0,
+      nextReview: Date.now()
+    };
+
+    if (isCorrect) {
+      const repetitions = prev.repetitions + 1;
+      let interval = 1;
+      if (repetitions === 2) interval = 3;
+      else if (repetitions > 2) interval = Math.round((prev.interval || 3) * prev.easeFactor);
+
+      state.progress[cardId] = {
+        interval,
+        easeFactor: Math.min(3.0, Number((prev.easeFactor + 0.1).toFixed(2))),
+        repetitions,
+        nextReview: Date.now() + interval * DAY_MS
+      };
+    } else {
+      state.progress[cardId] = {
+        interval: 0,
+        easeFactor: Math.max(1.3, Number((prev.easeFactor - 0.2).toFixed(2))),
+        repetitions: 0,
+        nextReview: Date.now()
+      };
+    }
+  }
+
+  function finalizeAttempt(isCorrect) {
+    cardAnswered = true;
+    updateSm2(currentCard.id, isCorrect);
+
+    if (isCorrect) {
+      sessionDone += 1;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
+      if (currentMode === 'type') {
+        state.typeCorrectCount = (state.typeCorrectCount || 0) + 1;
+      }
+      const bonus = Math.min(20, state.streak * 2);
+      const earned = 10 + bonus;
+      state.score += earned;
+
+      els.feedbackBox.className = 'feedback-box is-success';
+      els.feedbackTitle.textContent = `¡Correcto! +${earned} pts`;
+      els.feedbackDetail.textContent = `Respuesta: "${currentCard.en}"`;
+      els.btnHint.hidden = true;
+      els.btnReveal.hidden = true;
+      els.btnRetry.hidden = true;
+      playSfx('correct');
+    } else {
+      playSfx('wrong');
+      state.streak = 0;
+      const errs = (sessionErrors[currentCard.id] || 0) + 1;
+      sessionErrors[currentCard.id] = errs;
+
+      els.cardAttempts.hidden = false;
+      els.cardAttempts.textContent = `Errores: ${errs}`;
+
+      els.feedbackBox.className = 'feedback-box is-error';
+      if (currentMode !== 'choice' && errs < 3) {
+        els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
+        els.feedbackDetail.textContent = 'Pulsa "Reintentar", pide una "Pista" o "Ver respuesta".';
+      } else {
+        els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
+        els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
+        els.btnReveal.hidden = true;
+      }
+
+      if (!requeuedCurrent) {
+        const insertAt = Math.min(2, sessionQueue.length);
+        sessionQueue.splice(insertAt, 0, currentCard);
+        requeuedCurrent = true;
+      }
+
+      els.btnRetry.hidden = currentMode === 'choice';
+
+      if (errs >= 3) {
+        showTutorBox(currentCard, true);
+      }
+    }
+
+    els.feedbackBox.hidden = false;
+    els.btnNext.hidden = false;
+    saveState();
+    updateHudAndProgress();
+    updateKbdLegend();
+
+    if (!isCorrect && currentMode !== 'choice') {
+      els.btnRetry.focus();
+    } else {
+      els.btnNext.focus();
+    }
+  }
+
+  function retryCurrentCard() {
+    if (!currentCard || !cardAnswered) return;
+    if (requeuedCurrent) {
+      const dupIdx = sessionQueue.indexOf(currentCard);
+      if (dupIdx !== -1) sessionQueue.splice(dupIdx, 1);
+      requeuedCurrent = false;
+    }
+
+    cardAnswered = false;
+    els.feedbackBox.hidden = true;
+    els.btnRetry.hidden = true;
+    els.btnNext.hidden = true;
+
+    if (currentMode === 'blocks') {
+      renderBlocksMode(currentCard);
+    } else if (currentMode === 'type') {
+      renderTypeMode();
+    }
+    updateKbdLegend();
+  }
+
+  function revealCurrentAnswer() {
+    if (!currentCard || els.btnReveal.hidden) return;
+    if (!cardAnswered) {
+      state.streak = 0;
+      updateSm2(currentCard.id, false);
+    }
+    cardAnswered = true;
+
+    if (currentMode === 'choice') {
+      Array.from(els.choiceGrid.querySelectorAll('.choice-btn')).forEach((b) => {
+        b.disabled = true;
+        if (b.dataset.correct === '1') b.classList.add('is-correct');
+      });
+    } else if (currentMode === 'blocks') {
+      els.btnBlocksCheck.disabled = true;
+      els.btnBlocksClear.disabled = true;
+    } else {
+      els.typeInput.disabled = true;
+      els.btnTypeCheck.disabled = true;
+    }
+
+    if (!requeuedCurrent) {
+      const insertAt = Math.min(2, sessionQueue.length);
+      sessionQueue.splice(insertAt, 0, currentCard);
+      requeuedCurrent = true;
+    }
+
+    els.feedbackBox.className = 'feedback-box is-error';
+    els.feedbackTitle.textContent = 'Respuesta revelada';
+    els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
+    els.feedbackBox.hidden = false;
+
+    showTutorBox(currentCard, true);
+    els.btnHint.hidden = true;
+    els.btnReveal.hidden = true;
+    els.btnRetry.hidden = true;
+    els.btnNext.hidden = false;
+
+    saveState();
+    updateHudAndProgress();
+    updateKbdLegend();
+    els.btnNext.focus();
+  }
+
+  function showTutorBox(card, includeExample = false) {
+    const words = card.en.split(/\s+/).filter(Boolean);
+    const firstWord = words[0] || '';
+    const firstLetters = firstWord.slice(0, Math.min(2, firstWord.length));
+
+    els.tutorTitle.textContent = includeExample ? 'Ayuda y explicación' : 'Pista y consejo';
+    els.tutorWhy.textContent = `Consejo: ${card.hint || 'Presta atención al orden sujeto + verbo en inglés.'}`;
+    els.tutorSuggestion.textContent = `Sugerencia: Empieza con "${firstLetters}..." (${words.length} ${words.length === 1 ? 'palabra' : 'palabras'}).`;
+    if (includeExample) {
+      els.tutorExample.textContent = card.example ? `Ejemplo: ${card.example}` : `Ejemplo: ${card.en} — ${card.es}`;
+      els.tutorExample.hidden = false;
+    } else {
+      els.tutorExample.textContent = '';
+      els.tutorExample.hidden = true;
+    }
+    els.tutorBox.hidden = false;
+  }
+
+  function renderAchievementsView() {
+    const achievements = getAchievements();
+    els.achievementsGrid.textContent = '';
+    achievements.forEach((ach) => {
+      const card = document.createElement('article');
+      card.className = `achievement-card ${ach.unlocked ? 'is-unlocked' : 'is-locked'}`;
+
+      const icon = document.createElement('div');
+      icon.className = 'unit-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = ach.icon;
+
+      const body = document.createElement('div');
+      body.className = 'unit-body';
+
+      const top = document.createElement('div');
+      top.className = 'unit-top';
+
+      const status = document.createElement('span');
+      status.className = 'unit-num';
+      status.textContent = ach.unlocked ? 'Desbloqueado ✓' : 'Bloqueado';
+
+      top.appendChild(status);
+
+      const title = document.createElement('h3');
+      title.className = 'unit-title';
+      title.textContent = ach.title;
+
+      const desc = document.createElement('p');
+      desc.className = 'unit-desc';
+      desc.textContent = ach.desc;
+
+      body.appendChild(top);
+      body.appendChild(title);
+      body.appendChild(desc);
+
+      if (ach.unlocked) {
+        const actions = document.createElement('div');
+        actions.className = 'achievement-actions';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-secondary btn-sm';
+        btn.textContent = '📸 Descargar PNG';
+        btn.addEventListener('click', () => downloadAchievementPng(ach));
+        actions.appendChild(btn);
+        body.appendChild(actions);
+      }
+
+      card.appendChild(icon);
+      card.appendChild(body);
+      els.achievementsGrid.appendChild(card);
+    });
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadAchievementPng(achievement = null) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 1200, 630);
+    grad.addColorStop(0, '#0b1120');
+    grad.addColorStop(1, '#064e3b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // Marco interior
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 4;
+    drawRoundedRect(ctx, 40, 40, 1120, 550, 28);
+    ctx.stroke();
+
+    // Badge D1
+    ctx.fillStyle = '#10b981';
+    drawRoundedRect(ctx, 84, 82, 76, 76, 18);
+    ctx.fill();
+    ctx.fillStyle = '#042f2e';
+    ctx.font = '800 36px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('D1', 122, 132);
+
+    // Marca
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f1f5f9';
+    ctx.font = '800 38px system-ui, sans-serif';
+    ctx.fillText('DayOne — Inglés Americano A1–A2', 180, 126);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 22px system-ui, sans-serif';
+    ctx.fillText('Repetición espaciada + Recuerdo activo', 180, 158);
+
+    // Logro o progreso general
+    const allCards = [...getDeckCards('a1'), ...getDeckCards('a2')];
+    const stats = getDueStats(allCards, Date.now());
+    const heading = achievement
+      ? `${achievement.icon}  Logro: ${achievement.title}`
+      : '🚀  Mi progreso en DayOne';
+    const subline = achievement
+      ? achievement.desc
+      : `Dominadas ${stats.mastered} de ${stats.total} tarjetas oficiales (A1 + A2)`;
+
+    ctx.fillStyle = '#10b981';
+    ctx.font = '800 50px system-ui, sans-serif';
+    ctx.fillText(heading, 84, 285);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '500 28px system-ui, sans-serif';
+    ctx.fillText(subline, 84, 338);
+
+    // Tarjetas de métricas
+    const metrics = [
+      `⭐ Puntos: ${state.score}`,
+      `🔥 Mejor racha: ${Math.max(state.bestStreak || 0, state.streak || 0)}`,
+      `✅ Dominadas: ${stats.mastered}/${stats.total}`
+    ];
+    metrics.forEach((label, idx) => {
+      const bx = 84 + idx * 355;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+      drawRoundedRect(ctx, bx, 395, 330, 82, 16);
+      ctx.fill();
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '700 25px system-ui, sans-serif';
+      ctx.fillText(label, bx + 24, 445);
+    });
+
+    // Footer con URL y GitHub
+    const appUrl = window.location.protocol.startsWith('http')
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://kennywaddell.github.io/DayOne-EN/';
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 21px system-ui, sans-serif';
+    ctx.fillText(`Web: ${appUrl}`, 84, 535);
+    ctx.fillText('Repo: github.com/KennyWaddell/DayOne-EN · Licencia GPLv3', 84, 566);
+
+    const link = document.createElement('a');
+    link.download = achievement ? `dayone-${achievement.id}.png` : 'dayone-progreso.png';
+    link.href = canvas.toDataURL('image/png');
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  function switchView(viewName) {
+    Object.entries(els.views).forEach(([key, section]) => {
+      section.hidden = key !== viewName;
+    });
+    els.tabBtns.forEach((btn) => {
+      const active = btn.dataset.view === viewName;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (viewName === 'custom') renderCustomList();
+    if (viewName === 'study') renderRoadmap();
+    if (viewName === 'achievements') renderAchievementsView();
+  }
+
+  function renderCustomList() {
+    const list = state.customCards;
+    els.customCount.textContent = String(list.length);
+    els.btnCustomClearAll.hidden = list.length === 0;
+    els.customList.textContent = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'field-help';
+      empty.textContent = 'Aún no tienes tarjetas personalizadas. Crea una arriba o pega una lista.';
+      els.customList.appendChild(empty);
+      return;
+    }
+
+    list.forEach((card) => {
+      const row = document.createElement('div');
+      row.className = 'custom-item';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'custom-item-text';
+
+      const emojiSpan = document.createElement('span');
+      emojiSpan.textContent = card.emoji || '📝';
+
+      const pair = document.createElement('span');
+      pair.textContent = `${card.es} → ${card.en}`;
+
+      textWrap.appendChild(emojiSpan);
+      textWrap.appendChild(pair);
+
+      const actions = document.createElement('div');
+      actions.className = 'custom-item-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-secondary btn-sm';
+      editBtn.textContent = 'Editar';
+      editBtn.addEventListener('click', () => startEditCustomCard(card));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger btn-sm';
+      delBtn.textContent = 'Borrar';
+      delBtn.addEventListener('click', () => deleteCustomCard(card.id));
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      row.appendChild(textWrap);
+      row.appendChild(actions);
+      els.customList.appendChild(row);
+    });
+  }
+
+  function showInlineMsg(el, text) {
+    const prevTimer = msgTimers.get(el);
+    if (prevTimer) clearTimeout(prevTimer);
+    el.textContent = text;
+    el.hidden = false;
+    const timer = setTimeout(() => {
+      el.hidden = true;
+      msgTimers.delete(el);
+    }, 3500);
+    msgTimers.set(el, timer);
+  }
+
+  function handleCustomSubmit(event) {
+    event.preventDefault();
+    const es = els.customEs.value.trim();
+    const en = els.customEn.value.trim();
+    if (!es || !en) return;
+
+    const editId = els.customEditId.value;
+    const payload = {
+      id: editId || `cust-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      level: 'Mío',
+      category: 'Personalizado',
+      emoji: els.customEmoji.value.trim() || '📝',
+      es,
+      en,
+      hint: els.customHint.value.trim(),
+      example: els.customExample.value.trim()
+    };
+
+    if (editId) {
+      const idx = state.customCards.findIndex((c) => c.id === editId);
+      if (idx !== -1) state.customCards[idx] = payload;
+      showInlineMsg(els.customFormMsg, 'Tarjeta actualizada.');
+    } else {
+      state.customCards.unshift(payload);
+      showInlineMsg(els.customFormMsg, 'Tarjeta guardada.');
+    }
+
+    resetCustomForm();
+    saveState();
+    renderCustomList();
+  }
+
+  function startEditCustomCard(card) {
+    els.customFormTitle.textContent = 'Editar tarjeta';
+    els.customEditId.value = card.id;
+    els.customEs.value = card.es;
+    els.customEn.value = card.en;
+    els.customEmoji.value = card.emoji || '';
+    els.customHint.value = card.hint || '';
+    els.customExample.value = card.example || '';
+    els.btnCustomCancel.hidden = false;
+    els.customEs.focus();
+  }
+
+  function resetCustomForm() {
+    els.customFormTitle.textContent = 'Nueva tarjeta';
+    els.customEditId.value = '';
+    els.customForm.reset();
+    els.btnCustomCancel.hidden = true;
+  }
+
+  function deleteCustomCard(id) {
+    state.customCards = state.customCards.filter((c) => c.id !== id);
+    delete state.progress[id];
+    saveState();
+    renderCustomList();
+  }
+
+  function handleBulkImport() {
+    const raw = els.bulkInput.value.trim();
+    if (!raw) return;
+
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    let added = 0;
+
+    for (const line of lines) {
+      const eqIdx = line.indexOf('=');
+      if (eqIdx === -1) continue;
+      const es = line.slice(0, eqIdx).trim();
+      const rest = line.slice(eqIdx + 1).trim();
+      const pipeIdx = rest.indexOf('|');
+      const en = (pipeIdx === -1 ? rest : rest.slice(0, pipeIdx)).trim();
+      const hint = (pipeIdx === -1 ? '' : rest.slice(pipeIdx + 1)).trim();
+      if (!es || !en) continue;
+
+      state.customCards.unshift({
+        id: `cust-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        level: 'Mío',
+        category: 'Personalizado',
+        emoji: '📝',
+        es: es.slice(0, 200),
+        en: en.slice(0, 200),
+        hint: hint.slice(0, 250),
+        example: ''
+      });
+      added += 1;
+    }
+
+    if (added > 0) {
+      els.bulkInput.value = '';
+      saveState();
+      renderCustomList();
+      showInlineMsg(els.bulkMsg, `Se importaron ${added} tarjetas.`);
+    } else {
+      showInlineMsg(els.bulkMsg, 'No se detectaron líneas válidas (usa "español = inglés").');
+    }
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dayone-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      showInlineMsg(els.backupMsg, 'El archivo supera el límite permitido (2 MB).');
+      els.importFile.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        state = sanitizeState(parsed);
+        if (!saveState()) {
+          showInlineMsg(els.backupMsg, 'Espacio insuficiente en localStorage para guardar todo el respaldo.');
+          return;
+        }
+        applyTheme();
+        applySfxUI();
+        renderCustomList();
+        renderRoadmap();
+        showInlineMsg(els.backupMsg, 'Respaldo importado correctamente.');
+      } catch {
+        showInlineMsg(els.backupMsg, 'El archivo no es un respaldo JSON válido de DayOne.');
+      }
+      els.importFile.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function handleGlobalKey(event) {
+    if (els.views.study.hidden || els.lessonPanel.hidden) return;
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (!isTyping && ['1', '2', '3', '4'].includes(event.key) && currentMode === 'choice' && !cardAnswered) {
+      const idx = Number(event.key) - 1;
+      const btns = els.choiceGrid.querySelectorAll('.choice-btn');
+      if (btns[idx]) btns[idx].click();
+      return;
+    }
+
+    if (!isTyping && (event.key === 'r' || event.key === 'R')) {
+      speakCurrent();
+      return;
+    }
+
+    if (event.key === 'Enter' && cardAnswered && !isTyping && tag !== 'BUTTON') {
+      event.preventDefault();
+      renderNextCard();
+    }
+  }
+
+  function registerServiceWorker() {
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function setupTwoStepDanger(btn, baseLabel, confirmLabel, onConfirm) {
+    let armed = false;
+    let timer = null;
+    const reset = () => {
+      clearTimeout(timer);
+      armed = false;
+      btn.textContent = baseLabel;
+    };
+    btn.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        btn.textContent = confirmLabel;
+        timer = setTimeout(reset, 4000);
+        return;
+      }
+      reset();
+      onConfirm();
+    });
+    return reset;
+  }
+
+  function initPwaInstall() {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      els.btnInstallPwa.hidden = false;
+      els.pwaStatusText.textContent = 'Tu navegador permite instalar DayOne para abrirla como app sin conexión.';
+    });
+
+    els.btnInstallPwa.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.btnInstallPwa.hidden = true;
+    });
+  }
+
+  function init() {
+    applyTheme();
+    applySfxUI();
+
+    els.btnHome.addEventListener('click', () => switchView('study'));
+    els.hudAchievementsBtn.addEventListener('click', () => switchView('achievements'));
+    els.btnShareSummaryPng.addEventListener('click', () => downloadAchievementPng(null));
+    els.sfxToggle.addEventListener('click', toggleSfx);
+    els.themeToggle.addEventListener('click', toggleTheme);
+    els.tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    els.levelPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.deck = pill.dataset.level;
+        saveState();
+        renderRoadmap();
+      });
+    });
+
+    els.btnRandomMix.addEventListener('click', () => startSession(null));
+    els.btnBackRoadmap.addEventListener('click', renderRoadmap);
+    els.btnEmptyBack.addEventListener('click', renderRoadmap);
+
+    els.modePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        state.mode = pill.dataset.mode;
+        saveState();
+        if (currentCard && !cardAnswered) {
+          sessionQueue.unshift(currentCard);
+          renderNextCard();
+        } else {
+          updateModePillsUI();
+        }
+      });
+    });
+
+    els.btnPracticeAnyway.addEventListener('click', () => {
+      practiceAnyway = true;
+      buildSessionQueue();
+      renderNextCard();
+    });
+
+    els.btnSpeak.addEventListener('click', speakCurrent);
+
+    els.btnBlocksClear.addEventListener('click', () => {
+      if (cardAnswered) return;
+      Array.from(els.blocksAnswer.querySelectorAll('.word-chip')).forEach((c) => {
+        els.blocksBank.appendChild(c);
+      });
+    });
+    els.btnBlocksCheck.addEventListener('click', checkBlocksAnswer);
+    els.modeType.addEventListener('submit', checkTypeAnswer);
+    els.btnHint.addEventListener('click', () => {
+      if (currentCard) showTutorBox(currentCard, false);
+    });
+    resetRevealBtn = setupTwoStepDanger(
+      els.btnReveal,
+      '👁️ Ver respuesta',
+      '¿Seguro? Pulsa otra vez',
+      revealCurrentAnswer
+    );
+    els.btnRetry.addEventListener('click', retryCurrentCard);
+    els.btnNext.addEventListener('click', renderNextCard);
+
+    els.customForm.addEventListener('submit', handleCustomSubmit);
+    els.btnCustomCancel.addEventListener('click', resetCustomForm);
+    els.btnBulkImport.addEventListener('click', handleBulkImport);
+    setupTwoStepDanger(
+      els.btnCustomClearAll,
+      'Borrar todas',
+      '¿Seguro? Pulsa otra vez',
+      () => {
+        state.customCards = [];
+        saveState();
+        renderCustomList();
+      }
+    );
+
+    els.btnExportJson.addEventListener('click', exportBackup);
+    els.importFile.addEventListener('change', importBackup);
+    setupTwoStepDanger(
+      els.btnResetProgress,
+      'Reiniciar progreso de estudio',
+      '¿Confirmar reinicio total?',
+      () => {
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.typeCorrectCount = 0;
+        state.progress = {};
+        sessionErrors = {};
+        sessionQueue = [];
+        saveState();
+        renderRoadmap();
+        showInlineMsg(els.resetMsg, 'Progreso reiniciado.');
+      }
+    );
+
+    document.addEventListener('keydown', handleGlobalKey);
+
+    initSpeech();
+    registerServiceWorker();
+    initPwaInstall();
+    renderRoadmap();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
