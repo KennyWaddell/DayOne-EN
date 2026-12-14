@@ -464,8 +464,8 @@
 
     const now = Date.now();
     const levelNames = {
-      a1: 'Nivel A1 · Básico',
-      a2: 'Nivel A2 · Elemental',
+      a1: 'A1 · Básico',
+      a2: 'A2 · Elemental',
       custom: 'Mis Tarjetas'
     };
     els.levelPills.forEach((pill) => {
@@ -478,7 +478,9 @@
     const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
 
     els.progressLabel.textContent = `${stats.mastered} / ${stats.total} dominadas`;
-    els.dueLabel.textContent = `${stats.newCount} nuevas · ${stats.reviewCount} repasos hoy`;
+    const newWord = stats.newCount === 1 ? 'nueva' : 'nuevas';
+    const reviewWord = stats.reviewCount === 1 ? 'repaso' : 'repasos';
+    els.dueLabel.textContent = `${stats.newCount} ${newWord} · ${stats.reviewCount} ${reviewWord} hoy`;
     els.progressFill.style.width = `${pct}%`;
     els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
   }
