@@ -74,6 +74,7 @@
   let currentCard = null;
   let currentMode = 'choice';
   let cardAnswered = false;
+  let scoredThisCard = false;
   let requeuedCurrent = false;
   let sessionErrors = {};
   let practiceAnyway = false;
@@ -112,6 +113,7 @@
     progressFill: $('progress-fill'),
     lessonPanel: $('lesson-panel'),
     btnBackRoadmap: $('btn-back-roadmap'),
+    btnRestartLesson: $('btn-restart-lesson'),
     lessonTitle: $('lesson-title'),
     lessonCounter: $('lesson-counter'),
     studyEmpty: $('study-empty'),
@@ -320,16 +322,16 @@
       };
 
       if (kind === 'correct') {
-        playTone(523.25, 0, 0.11, 'sine', 0.12);
-        playTone(659.25, 0.09, 0.16, 'sine', 0.14);
+        playTone(523.25, 0, 0.14, 'triangle', 0.38);
+        playTone(659.25, 0.1, 0.2, 'sine', 0.42);
       } else if (kind === 'wrong') {
-        playTone(196, 0, 0.12, 'triangle', 0.1);
-        playTone(146.83, 0.1, 0.18, 'triangle', 0.1);
+        playTone(220, 0, 0.14, 'triangle', 0.35);
+        playTone(164.81, 0.11, 0.22, 'triangle', 0.38);
       } else if (kind === 'complete') {
-        playTone(523.25, 0, 0.14, 'triangle', 0.12);
-        playTone(659.25, 0.1, 0.14, 'triangle', 0.12);
-        playTone(783.99, 0.2, 0.16, 'triangle', 0.13);
-        playTone(1046.5, 0.31, 0.34, 'sine', 0.15);
+        playTone(523.25, 0, 0.16, 'triangle', 0.38);
+        playTone(659.25, 0.11, 0.16, 'triangle', 0.38);
+        playTone(783.99, 0.22, 0.18, 'triangle', 0.4);
+        playTone(1046.5, 0.34, 0.38, 'sine', 0.45);
       }
     } catch {
       // Ignorar si Web Audio está bloqueado
@@ -661,6 +663,7 @@
     currentMode = resolveMode();
     autoStep += 1;
     cardAnswered = false;
+    scoredThisCard = false;
     requeuedCurrent = false;
 
     const currentIndex = Math.min(sessionDone + 1, sessionTotal);
@@ -865,27 +868,32 @@
 
   function finalizeAttempt(isCorrect) {
     cardAnswered = true;
-    updateSm2(currentCard.id, isCorrect);
 
     if (isCorrect) {
-      sessionDone += 1;
-      state.streak += 1;
-      state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
-      if (currentMode === 'type') {
-        state.typeCorrectCount = (state.typeCorrectCount || 0) + 1;
+      let earned = 0;
+      if (!scoredThisCard) {
+        scoredThisCard = true;
+        updateSm2(currentCard.id, true);
+        sessionDone += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
+        if (currentMode === 'type') {
+          state.typeCorrectCount = (state.typeCorrectCount || 0) + 1;
+        }
+        const bonus = Math.min(20, state.streak * 2);
+        earned = 10 + bonus;
+        state.score += earned;
       }
-      const bonus = Math.min(20, state.streak * 2);
-      const earned = 10 + bonus;
-      state.score += earned;
 
       els.feedbackBox.className = 'feedback-box is-success';
-      els.feedbackTitle.textContent = `¡Correcto! +${earned} pts`;
+      els.feedbackTitle.textContent = earned > 0 ? `¡Correcto! +${earned} pts` : '¡Correcto! (práctica repetida)';
       els.feedbackDetail.textContent = `Respuesta: "${currentCard.en}"`;
       els.btnHint.hidden = true;
       els.btnReveal.hidden = true;
-      els.btnRetry.hidden = true;
+      els.btnRetry.hidden = currentMode === 'choice';
       playSfx('correct');
     } else {
+      updateSm2(currentCard.id, false);
       playSfx('wrong');
       state.streak = 0;
       const errs = (sessionErrors[currentCard.id] || 0) + 1;
@@ -897,7 +905,7 @@
       els.feedbackBox.className = 'feedback-box is-error';
       if (currentMode !== 'choice' && errs < 3) {
         els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
-        els.feedbackDetail.textContent = 'Pulsa "Reintentar", pide una "Pista" o "Ver respuesta".';
+        els.feedbackDetail.textContent = 'Pulsa "Repetir", pide una "Pista" o "Ver respuesta".';
       } else {
         els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
         els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
@@ -1477,6 +1485,17 @@
 
     els.btnRandomMix.addEventListener('click', () => startSession(null));
     els.btnBackRoadmap.addEventListener('click', renderRoadmap);
+    els.btnRestartLesson.addEventListener('click', () => {
+      autoStep = 0;
+      sessionErrors = {};
+      practiceAnyway = true;
+      const cards = activeUnit ? getUnitCards(state.deck, activeUnit) : getDeckCards(state.deck);
+      sessionQueue = activeUnit ? [...cards] : shuffle([...cards]);
+      sessionTotal = sessionQueue.length;
+      sessionDone = 0;
+      celebratedThisSession = false;
+      renderNextCard();
+    });
     els.btnEmptyBack.addEventListener('click', renderRoadmap);
 
     els.modePills.forEach((pill) => {

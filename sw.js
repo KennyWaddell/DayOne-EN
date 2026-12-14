@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dayone-v3';
+const CACHE_NAME = 'dayone-v4';
 const ASSETS = [
   './',
   './index.html',

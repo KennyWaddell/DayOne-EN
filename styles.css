@@ -486,10 +486,17 @@ body {
 /* Barra superior de lección */
 .lesson-topbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
+}
+
+.lesson-top-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .lesson-title {
