@@ -1,6 +1,6 @@
-# DayOne — Inglés Americano (A1–A2)
+# DayOne — Inglés Americano (A1–A2) & Dev
 
-Plataforma web ligera para hispanohablantes que quieren aprender y practicar **inglés estadounidense** de nivel básico a elemental (**CEFR A1 y A2**). Combina **repetición espaciada (SRS)** inspirada en Anki con ejercicios de **recuerdo activo** y puntuación estilo Duolingo, sin frameworks ni dependencias externas.
+Plataforma web ligera para hispanohablantes que quieren aprender y practicar **inglés estadounidense** de nivel básico a elemental (**CEFR A1 y A2**) junto con **inglés técnico para programación** (*HTML, CSS, JavaScript, Git, Python y SQL*). Combina **repetición espaciada (SRS)** inspirada en Anki con ejercicios de **recuerdo activo**, audio `en-US` integrado y puntuación estilo Duolingo, sin frameworks ni dependencias externas.
 
 ## Cómo usarla
 
@@ -24,18 +24,21 @@ Y abre `http://localhost:8080/`.
 
 ## Guía rápida de estudio
 
-- **Ruta ordenada y Repaso aleatorio:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo) o pulsa **🎲 Repaso aleatorio** para mezclar tarjetas pendientes.
-- **200 tarjetas de memoria (*flashcards*):**
+- **Ruta ordenada, Repaso aleatorio y Desafío Global:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo), pulsa **🎲 Repaso aleatorio** en el nivel activo o acepta **🔥 Desafío Global (320)** para mezclar todas las tarjetas oficiales (A1 + A2 + Dev).
+- **320 tarjetas de memoria (*flashcards*):**
   - **Nivel A1 (120 tarjetas en 6 unidades):** Saludos y cortesía, Presentación, Verbo To Be y negación, Preguntas y tiempo, Comida/familia/objetos, y Rutina/lugares/clima.
   - **Nivel A2 (80 tarjetas en 5 unidades):** Pasado simple, Planes y futuro, Comparativos/superlativos/cuantificadores, Modales y presente perfecto, y Vida diaria/direcciones/salud.
-- **Tres modos de práctica (Active Recall):**
+  - **Dev · Código (120 tarjetas en 6 unidades):** Inglés técnico para HTML, CSS, JavaScript, Consola/Errores/Git, Python y Entornos, y SQL/Bases de Datos/Auth.
+- **Cinco modos de práctica (Active Recall + Oído):**
   - **Opciones:** selección múltiple con atajos `1`–`4`.
   - **Bloques:** ordena las palabras de la frase entre fichas reales y palabras distractoras.
   - **Escribir:** escritura libre con tolerancia a signos de puntuación y contracciones (`don't` / `do not`, `I'm` / `I am`, etc.).
-  - **Auto:** alterna progresivamente entre *Opciones*, *Bloques* y *Escribir* dentro de la sesión.
-- **Repetición Espaciada (SM-2):** cada acierto alarga el tiempo hasta el próximo repaso (1 día → 3 días → intervalo multiplicado). Si fallas, la tarjeta vuelve 2 turnos después.
+  - **Dictado:** escucha el audio en inglés sin ver el texto y escríbelo para entrenar comprensión auditiva.
+  - **Emparejar:** relaciona 4 frases en español con sus 4 equivalentes en inglés en dos columnas.
+  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con control **Auto 🔊** para reproducir la pronunciación automáticamente.
+- **Repetición Espaciada (SM-2 mejorado):** cada acierto alarga el repaso (1 día → 3 días → multiplicador dinámico hasta un tope de **31 días**), premiando la escritura directa sin pistas y suavizando los olvidos en tarjetas maduras. Si fallas, la tarjeta vuelve 2 turnos después.
 - **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **↻ Repetir** tras responder, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
-- **Mini-Logros y tarjetas PNG:** desbloquea 10 logros mientras avanzas y descarga tu tarjeta de progreso o logro en formato **PNG** para compartirla.
+- **Mini-Logros y tarjetas PNG personalizadas:** desbloquea **12 logros** (incluido el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG** tras practicar al menos **15 tarjetas**.
 - **Mazos propios, Anki y respaldo:** añade tarjetas, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt`)** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
 
 ## Consejos para aprovecharla mejor
@@ -47,20 +50,24 @@ Y abre `http://localhost:8080/`.
 ## Limitaciones actuales
 
 Conviene tener claros estos límites de la versión actual:
-- **Audio dependiente del navegador:** el botón de audio (`🔊` / tecla `R`) usa la API de síntesis de voz del navegador (`speechSynthesis`, priorizando `en-US`). Si tu sistema operativo no tiene voces en inglés instaladas, el botón se oculta automáticamente hasta que se añada audio pregrabado.
+- **Audio universal en los 3 mazos oficiales:** todas las 320 tarjetas oficiales incluyen audio real pregrabado en inglés estadounidense (`en-US`, sprite Opus en `assets/audio/voices.ogg`) que funciona sin internet y sin depender de voces del sistema. Solo las tarjetas creadas manualmente en *Mis Mazos* recurren a `speechSynthesis` del navegador.
 - **Sin cuentas ni nube:** el progreso y los mazos propios viven en el `localStorage` de cada navegador; si cambias de dispositivo necesitas exportar/importar tu `.json`.
-- **Enfoque escrito y de estructura:** cubre vocabulario, gramática práctica y frases esenciales A1–A2, pero no evalúa pronunciación por micrófono ni reemplaza la práctica oral real.
+- **Enfoque escrito, auditivo y de estructura:** cubre vocabulario, gramática práctica, comprensión auditiva (`Dictado` + `Auto 🔊`), frases esenciales A1–A2 e inglés técnico de programación, pero no evalúa pronunciación por micrófono ni reemplaza la práctica oral real.
 
 ## Estructura del proyecto
 
 - `index.html` — Interfaz principal (`Ruta`, `Mis Mazos`, `Guía`, `Logros`, `Respaldo`).
 - `styles.css` — Estilos Mobile-First (`320px+`) con tema oscuro y claro.
-- `app.js` — Motor SM-2, modos de ejercicio, atajos de teclado, síntesis `en-US`, PWA y respaldo JSON.
+- `app.js` — Motor SM-2 (tope 31 días), 5 modos de ejercicio, atajos de teclado, reproductor automático de audio sprite + respaldo `speechSynthesis`, PWA y exportación JSON/Anki.
 - `data/a1.js` — Mazo A1 (`window.DECK_A1`, 120 tarjetas).
 - `data/a2.js` — Mazo A2 (`window.DECK_A2`, 80 tarjetas).
+- `data/dev.js` — Mazo Dev · Código (`window.DECK_DEV`, 120 tarjetas).
+- `data/audio_map.js` — Índice de marcas de tiempo (`window.AUDIO_MAP`) para las 320 locuciones.
+- `assets/audio/voices.ogg` — Audio sprite Opus unificado con la voz `en-US` para las 320 tarjetas.
 - `assets/icons/` — 36 iconos vectoriales reutilizables para tarjetas y logros.
-- `assets/scenes/` — 34 ilustraciones SVG modernas (unDraw) reutilizables para unidades, tarjetas y celebraciones.
-- `manifest.json`, `sw.js` e `icon.svg` — Configuración PWA offline.
+- `assets/scenes/` — 40 ilustraciones SVG modernas (unDraw) reutilizables para unidades, tarjetas y celebraciones.
+- `scripts/build_audio.py` — Script auxiliar en Python (`edge-tts` + `ffmpeg`) para regenerar el audio sprite si añades nuevas tarjetas.
+- `manifest.json`, `sw.js`, `icon.svg` y `_headers` — Configuración PWA offline y cabeceras de seguridad para Netlify.
 - `LICENSE` — Licencia GNU GPLv3.
 
 ## Licencia

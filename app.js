@@ -3,6 +3,8 @@
 
   const STORAGE_KEY = 'dayone_state_v1';
   const DAY_MS = 86400000;
+  const MAX_INTERVAL_DAYS = 31;
+  const MIN_PNG_CARDS = 15;
   const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
   const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   const msgTimers = new WeakMap();
@@ -51,7 +53,9 @@
     'Restaurante': 'restaurant', 'Direcciones': 'bus', 'Trabajo': 'briefcase',
     'Compras': 'shopping', 'Salud': 'stethoscope', 'Tiempo libre': 'movie',
     'Posesión': 'key', 'Preferencias': 'coffee', 'Condicional 0/1': 'rain',
-    'Conversación': 'speech', 'Personalizado': 'books'
+    'Conversación': 'speech', 'Personalizado': 'books',
+    'HTML': 'books', 'CSS': 'briefcase', 'JavaScript': 'books', 'Consola y Git': 'briefcase',
+    'Python': 'books', 'SQL y Bases de Datos': 'briefcase'
   };
 
   const EMOJI_TO_SCENE = {
@@ -93,7 +97,9 @@
     'Restaurante': 'coffee', 'Direcciones': 'map', 'Trabajo': 'work',
     'Compras': 'shopping', 'Salud': 'doctor', 'Tiempo libre': 'music',
     'Posesión': 'home', 'Preferencias': 'coffee', 'Condicional 0/1': 'weather',
-    'Conversación': 'chat', 'Personalizado': 'study'
+    'Conversación': 'chat', 'Personalizado': 'study',
+    'HTML': 'code', 'CSS': 'coding', 'JavaScript': 'dev', 'Consola y Git': 'bug',
+    'Python': 'coding', 'SQL y Bases de Datos': 'database'
   };
 
   function renderSceneImg(container, sceneName, fallbackEmoji, imgClass, wrapClass = '') {
@@ -115,9 +121,9 @@
     container.appendChild(img);
   }
 
-  function renderVisualIcon(container, emoji, category, sizeClass, scene = '') {
+  function renderVisualIcon(container, emoji, category, sizeClass, scene = '', allowScene = true) {
     container.textContent = '';
-    const resolvedScene = scene || EMOJI_TO_SCENE[emoji] || CATEGORY_TO_SCENE[category] || '';
+    const resolvedScene = allowScene ? (scene || EMOJI_TO_SCENE[emoji] || CATEGORY_TO_SCENE[category] || '') : '';
     if (resolvedScene) {
       const wrap = document.createElement('div');
       wrap.className = 'prompt-scene-wrap';
@@ -182,14 +188,25 @@
       { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', scene: 'winners', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
       { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', scene: 'doctor', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
       { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', scene: 'shopping', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] }
+    ],
+    dev: [
+      { id: 'dev-u1', num: 1, title: 'HTML y Formularios', icon: '📄', scene: 'code', desc: 'Etiquetas, atributos, entradas y enlaces web.', categories: ['HTML'] },
+      { id: 'dev-u2', num: 2, title: 'CSS y Diseño', icon: '🎨', scene: 'coding', desc: 'Medidas, márgenes, Flexbox, Grid y responsive.', categories: ['CSS'] },
+      { id: 'dev-u3', num: 3, title: 'JavaScript y Lógica', icon: '⚡', scene: 'dev', desc: 'Tipos, arreglos, funciones, eventos y fetch.', categories: ['JavaScript'] },
+      { id: 'dev-u4', num: 4, title: 'Consola, Errores y Git', icon: '🛠️', scene: 'bug', desc: 'Mensajes HTTP/CLI, .env y flujo diario en Git.', categories: ['Consola y Git'] },
+      { id: 'dev-u5', num: 5, title: 'Python y Entornos', icon: '🐍', scene: 'coding', desc: 'Funciones, listas, diccionarios, venv, pip y errores.', categories: ['Python'] },
+      { id: 'dev-u6', num: 6, title: 'SQL, Bases de Datos y Auth', icon: '🗄️', scene: 'database', desc: 'Tablas, claves, consultas, RLS, políticas y APIs.', categories: ['SQL y Bases de Datos'] }
     ]
   };
 
   const defaultState = () => ({
     theme: 'dark',
     soundEnabled: true,
+    autoAudio: true,
     deck: 'a1',
     mode: 'auto',
+    learnerName: '',
+    globalChallengeDone: false,
     score: 0,
     streak: 0,
     bestStreak: 0,
@@ -199,7 +216,7 @@
   });
 
   let state = loadState();
-  let activeUnit = null; // null = repaso aleatorio, o objeto unidad
+  let activeUnit = null; // null = repaso aleatorio, 'global' = desafío 260, o objeto unidad
   let sessionQueue = [];
   let sessionTotal = 0;
   let sessionDone = 0;
@@ -210,9 +227,14 @@
   let cardAnswered = false;
   let scoredThisCard = false;
   let requeuedCurrent = false;
+  let hintUsedThisCard = false;
   let sessionErrors = {};
   let practiceAnyway = false;
   let enVoice = null;
+  let spriteAudio = null;
+  let spriteTimer = null;
+  let pendingSpriteClip = null;
+  let autoSpeakTimer = null;
   let deferredInstallPrompt = null;
   let audioCtx = null;
   let resetRevealBtn = () => {};
@@ -240,6 +262,7 @@
     roadmapPanel: $('roadmap-panel'),
     levelPills: Array.from(document.querySelectorAll('.level-pill')),
     btnRandomMix: $('btn-random-mix'),
+    btnGlobalChallenge: $('btn-global-challenge'),
     unitsGrid: $('units-grid'),
     progressLabel: $('progress-label'),
     dueLabel: $('due-label'),
@@ -259,9 +282,13 @@
     cardBadge: $('card-badge'),
     modePills: Array.from(document.querySelectorAll('.mode-pill')),
     cardAttempts: $('card-attempts'),
+    btnAutoAudio: $('btn-auto-audio'),
     btnSpeak: $('btn-speak'),
+    promptArea: $('prompt-area'),
+    promptHintLabel: $('prompt-hint-label'),
     cardEmoji: $('card-emoji'),
     cardPrompt: $('card-prompt'),
+    btnDictationPlay: $('btn-dictation-play'),
     modeChoice: $('mode-choice'),
     choiceGrid: $('choice-grid'),
     modeBlocks: $('mode-blocks'),
@@ -272,6 +299,8 @@
     modeType: $('mode-type'),
     typeInput: $('type-input'),
     btnTypeCheck: $('btn-type-check'),
+    modeMatch: $('mode-match'),
+    matchGrid: $('match-grid'),
     feedbackBox: $('feedback-box'),
     feedbackTitle: $('feedback-title'),
     feedbackDetail: $('feedback-detail'),
@@ -286,6 +315,7 @@
     btnRetry: $('btn-retry'),
     btnNext: $('btn-next'),
     achievementsGrid: $('achievements-grid'),
+    learnerNameInput: $('learner-name-input'),
     btnShareSummaryPng: $('btn-share-summary-png'),
     // Custom
     customForm: $('custom-form'),
@@ -332,8 +362,13 @@
     if (!raw || typeof raw !== 'object') return base;
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
     if (typeof raw.soundEnabled === 'boolean') base.soundEnabled = raw.soundEnabled;
-    if (['a1', 'a2', 'custom'].includes(raw.deck)) base.deck = raw.deck;
-    if (['auto', 'choice', 'blocks', 'type'].includes(raw.mode)) base.mode = raw.mode;
+    if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
+    if (['a1', 'a2', 'dev', 'custom'].includes(raw.deck)) base.deck = raw.deck;
+    if (['auto', 'choice', 'blocks', 'type', 'dictation', 'match'].includes(raw.mode)) base.mode = raw.mode;
+    if (typeof raw.learnerName === 'string') {
+      base.learnerName = raw.learnerName.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 36);
+    }
+    if (typeof raw.globalChallengeDone === 'boolean') base.globalChallengeDone = raw.globalChallengeDone;
     if (typeof raw.score === 'number' && Number.isFinite(raw.score) && raw.score >= 0) {
       base.score = Math.floor(raw.score);
     }
@@ -349,19 +384,23 @@
     if (raw.progress && typeof raw.progress === 'object' && !Array.isArray(raw.progress)) {
       for (const [k, v] of Object.entries(raw.progress)) {
         if (FORBIDDEN_KEYS.has(k)) continue;
-        if (v && typeof v === 'object' && typeof v.nextReview === 'number') {
+        if (v && typeof v === 'object' && Number.isFinite(v.nextReview) && v.nextReview >= 0) {
+          const rawInterval = Number.isFinite(v.interval) && v.interval >= 0 ? Math.floor(v.interval) : 0;
+          const rawEase = Number.isFinite(v.easeFactor) ? v.easeFactor : 2.5;
+          const rawReps = Number.isFinite(v.repetitions) && v.repetitions >= 0 ? Math.floor(v.repetitions) : 0;
           base.progress[k] = {
-            interval: Number(v.interval) || 0,
-            easeFactor: Math.max(1.3, Number(v.easeFactor) || 2.5),
-            repetitions: Math.max(0, Number(v.repetitions) || 0),
-            nextReview: Number(v.nextReview) || 0
+            interval: Math.min(MAX_INTERVAL_DAYS, rawInterval),
+            easeFactor: Math.min(3.0, Math.max(1.3, Number(rawEase.toFixed(2)))),
+            repetitions: rawReps,
+            nextReview: Math.floor(v.nextReview)
           };
         }
       }
     }
     if (Array.isArray(raw.customCards)) {
       base.customCards = raw.customCards
-        .filter((c) => c && typeof c.id === 'string' && typeof c.es === 'string' && typeof c.en === 'string')
+        .slice(0, 2000)
+        .filter((c) => c && typeof c.id === 'string' && !FORBIDDEN_KEYS.has(c.id) && typeof c.es === 'string' && typeof c.en === 'string')
         .map((c) => ({
           id: c.id.slice(0, 64),
           level: 'Mío',
@@ -493,6 +532,76 @@
     }, 2200);
   }
 
+  function hasCardAudio(card) {
+    if (!card) return false;
+    if (window.AUDIO_MAP && Array.isArray(window.AUDIO_MAP[card.id])) return true;
+    return Boolean(enVoice);
+  }
+
+  function applyAutoAudioUI() {
+    if (!els.btnAutoAudio) return;
+    const on = Boolean(state.autoAudio);
+    els.btnAutoAudio.classList.toggle('is-active', on);
+    els.btnAutoAudio.setAttribute('aria-pressed', on ? 'true' : 'false');
+    els.btnAutoAudio.textContent = on ? 'Auto 🔊' : 'Auto 🔇';
+  }
+
+  function toggleAutoAudio() {
+    state.autoAudio = !state.autoAudio;
+    applyAutoAudioUI();
+    saveState();
+    if (state.autoAudio && currentCard && currentMode !== 'match') {
+      speakCard(currentCard);
+    }
+  }
+
+  function ensureSpriteAudio() {
+    if (spriteAudio) return spriteAudio;
+    spriteAudio = new Audio('./assets/audio/voices.ogg');
+    spriteAudio.preload = 'auto';
+    spriteAudio.addEventListener('loadedmetadata', () => {
+      if (!pendingSpriteClip) return;
+      const clip = pendingSpriteClip;
+      pendingSpriteClip = null;
+      playLoadedSlice(clip.startSec, clip.durSec);
+    });
+    return spriteAudio;
+  }
+
+  function playLoadedSlice(startSec, durSec) {
+    if (!spriteAudio) return;
+    clearTimeout(spriteTimer);
+    spriteAudio.pause();
+    spriteAudio.currentTime = startSec;
+    spriteAudio.play().catch(() => {});
+    spriteTimer = setTimeout(() => {
+      spriteAudio.pause();
+    }, Math.round((durSec + 0.08) * 1000));
+  }
+
+  function playSpriteSlice(startSec, durSec) {
+    const audio = ensureSpriteAudio();
+    if (audio.readyState >= 1) {
+      pendingSpriteClip = null;
+      playLoadedSlice(startSec, durSec);
+    } else {
+      pendingSpriteClip = { startSec, durSec };
+      audio.load();
+    }
+  }
+
+  function clearAutoSpeak() {
+    clearTimeout(autoSpeakTimer);
+    pendingSpriteClip = null;
+    if (spriteAudio) {
+      clearTimeout(spriteTimer);
+      spriteAudio.pause();
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
   function initSpeech() {
     if (!('speechSynthesis' in window)) return;
     const pickVoice = () => {
@@ -502,7 +611,7 @@
         voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en-us')) ||
         voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en')) ||
         null;
-      if (enVoice && currentCard) {
+      if (currentCard && currentMode !== 'match' && hasCardAudio(currentCard)) {
         els.btnSpeak.hidden = false;
       }
     };
@@ -510,24 +619,59 @@
     window.speechSynthesis.onvoiceschanged = pickVoice;
   }
 
-  function speakCurrent() {
-    if (!currentCard || !enVoice || !('speechSynthesis' in window)) return;
+  function speakCard(card) {
+    if (!card || !hasCardAudio(card)) return;
+    const clip = window.AUDIO_MAP?.[card.id];
+    if (Array.isArray(clip) && clip.length === 2) {
+      playSpriteSlice(clip[0], clip[1]);
+      return;
+    }
+    if (!enVoice || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(currentCard.en);
+    const utter = new SpeechSynthesisUtterance(card.en);
     utter.voice = enVoice;
     utter.lang = enVoice.lang;
     utter.rate = 0.92;
     window.speechSynthesis.speak(utter);
   }
 
+  function speakCurrent() {
+    clearTimeout(autoSpeakTimer);
+    if (!currentCard || currentMode === 'match') return;
+    speakCard(currentCard);
+  }
+
+  function scheduleAutoSpeak(delayMs = 150, cardOverride = null) {
+    clearTimeout(autoSpeakTimer);
+    if (!state.soundEnabled || !state.autoAudio) return;
+    const targetCard = cardOverride || currentCard;
+    if (!targetCard || !hasCardAudio(targetCard)) return;
+    autoSpeakTimer = setTimeout(() => {
+      if (!els.views.study.hidden && !els.lessonPanel.hidden) {
+        speakCard(targetCard);
+      }
+    }, delayMs);
+  }
+
   function getDeckCards(deckKey) {
     const a1 = Array.isArray(window.DECK_A1) ? window.DECK_A1 : [];
     const a2 = Array.isArray(window.DECK_A2) ? window.DECK_A2 : [];
+    const dev = Array.isArray(window.DECK_DEV) ? window.DECK_DEV : [];
     const custom = state.customCards || [];
     if (deckKey === 'a1') return a1;
     if (deckKey === 'a2') return a2;
+    if (deckKey === 'dev') return dev;
     if (deckKey === 'custom') return custom;
-    return [...a1, ...a2, ...custom];
+    return [...a1, ...a2, ...dev, ...custom];
+  }
+
+  function getOfficialCards() {
+    return [...getDeckCards('a1'), ...getDeckCards('a2'), ...getDeckCards('dev')];
+  }
+
+  function getSessionCards() {
+    if (activeUnit === 'global') return getOfficialCards();
+    return activeUnit ? getUnitCards(state.deck, activeUnit) : getDeckCards(state.deck);
   }
 
   function getUnitCards(deckKey, unit) {
@@ -565,18 +709,22 @@
   function getAchievements() {
     const a1 = getDeckCards('a1');
     const a2 = getDeckCards('a2');
+    const dev = getDeckCards('dev');
     const now = Date.now();
     const a1Stats = getDueStats(a1, now);
     const a2Stats = getDueStats(a2, now);
+    const devStats = getDueStats(dev, now);
+    const officialStats = getDueStats(getOfficialCards(), now);
     const practicedTotal = Object.keys(state.progress).length;
     const bestStreak = Math.max(state.bestStreak || 0, state.streak || 0);
-    const unitDone = ['a1', 'a2'].some((lvl) =>
+    const unitDone = ['a1', 'a2', 'dev'].some((lvl) =>
       (UNITS[lvl] || []).some((u) => {
         const cards = getUnitCards(lvl, u);
         const s = getDueStats(cards, now);
         return s.total > 0 && s.mastered >= s.total;
       })
     );
+    const officialMastered = officialStats.total > 0 && officialStats.mastered >= officialStats.total;
 
     return [
       { id: 'first', icon: '🌱', title: 'Día Uno', desc: 'Practica tu primera tarjeta.', unlocked: practicedTotal >= 1 },
@@ -588,7 +736,9 @@
       { id: 'score1000', icon: '🏅', title: 'Mil Puntos', desc: 'Alcanza 1,000 puntos totales.', unlocked: (state.score || 0) >= 1000 },
       { id: 'writer50', icon: '⌨️', title: 'Escritor Pro', desc: 'Acierta 50 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 50 },
       { id: 'master_a1', icon: '🇺🇸', title: 'Nivel A1 Completado', desc: `Domina las ${a1Stats.total} tarjetas de A1.`, unlocked: a1Stats.total > 0 && a1Stats.mastered >= a1Stats.total },
-      { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total }
+      { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total },
+      { id: 'master_dev', icon: '💻', title: 'Maestro Dev', desc: `Domina las ${devStats.total} tarjetas de código.`, unlocked: devStats.total > 0 && devStats.mastered >= devStats.total },
+      { id: 'legend_all', icon: '👑', title: 'Leyenda DayOne', desc: `Completa el Desafío Global (${officialStats.total}) o domina todo.`, unlocked: Boolean(state.globalChallengeDone) || officialMastered }
     ];
   }
 
@@ -603,6 +753,7 @@
     const levelNames = {
       a1: 'A1 · Básico',
       a2: 'A2 · Elemental',
+      dev: 'Dev · Código',
       custom: 'Mis Tarjetas'
     };
     els.levelPills.forEach((pill) => {
@@ -734,30 +885,41 @@
   }
 
   function startSession(unit) {
-    activeUnit = unit; // null = repaso aleatorio
+    activeUnit = unit; // null = repaso aleatorio, 'global' = desafío 320
     practiceAnyway = false;
+    ensureSpriteAudio().load();
     els.roadmapPanel.hidden = true;
     els.lessonPanel.hidden = false;
-    els.lessonTitle.textContent = unit ? `Unidad ${unit.num} · ${unit.title}` : `Repaso aleatorio (${state.deck.toUpperCase()})`;
+    if (unit === 'global') {
+      els.lessonTitle.textContent = `Desafío Global (${getOfficialCards().length})`;
+    } else if (unit) {
+      els.lessonTitle.textContent = `Unidad ${unit.num} · ${unit.title}`;
+    } else {
+      els.lessonTitle.textContent = `Repaso aleatorio (${state.deck.toUpperCase()})`;
+    }
 
     buildSessionQueue();
     renderNextCard();
   }
 
   function buildSessionQueue() {
-    const cards = activeUnit ? getUnitCards(state.deck, activeUnit) : getDeckCards(state.deck);
+    const cards = getSessionCards();
     const now = Date.now();
-    const due = cards.filter((c) => {
-      const p = state.progress[c.id];
-      return !p || p.nextReview <= now;
-    });
-
-    if (due.length > 0) {
-      sessionQueue = activeUnit ? [...due] : shuffle([...due]);
-    } else if (practiceAnyway && cards.length > 0) {
-      sessionQueue = activeUnit ? [...cards] : shuffle([...cards]);
+    if (activeUnit === 'global') {
+      sessionQueue = shuffle([...cards]);
     } else {
-      sessionQueue = [];
+      const due = cards.filter((c) => {
+        const p = state.progress[c.id];
+        return !p || p.nextReview <= now;
+      });
+
+      if (due.length > 0) {
+        sessionQueue = activeUnit ? [...due] : shuffle([...due]);
+      } else if (practiceAnyway && cards.length > 0) {
+        sessionQueue = activeUnit ? [...cards] : shuffle([...cards]);
+      } else {
+        sessionQueue = [];
+      }
     }
 
     sessionTotal = sessionQueue.length;
@@ -771,9 +933,15 @@
     });
   }
 
-  function resolveMode() {
+  function resolveMode(card) {
+    const canMatch = getSessionCards().length >= 2 || getDeckCards('all').length >= 2;
+    const canAudio = hasCardAudio(card);
+    if (state.mode === 'match') return canMatch ? 'match' : 'choice';
+    if (state.mode === 'dictation') return canAudio ? 'dictation' : 'type';
     if (state.mode !== 'auto') return state.mode;
     const cycle = ['choice', 'blocks', 'type'];
+    if (canAudio) cycle.push('dictation');
+    if (canMatch) cycle.push('match');
     return cycle[autoStep % cycle.length];
   }
 
@@ -781,14 +949,16 @@
     const parts = [];
     if (currentMode === 'choice') parts.push('1–4 elegir');
     else if (currentMode === 'blocks') parts.push('Toca palabras en orden');
+    else if (currentMode === 'match') parts.push('Une cada pareja');
     else parts.push('Enter comprobar');
 
     if (cardAnswered) parts.push('Enter siguiente');
-    if (enVoice) parts.push('R audio');
+    if (currentMode !== 'match' && hasCardAudio(currentCard)) parts.push('R audio');
     els.kbdLegend.textContent = `Atajos: ${parts.join(' · ')}`;
   }
 
   function renderNextCard() {
+    clearAutoSpeak();
     updateHudAndProgress();
     updateModePillsUI();
     resetRevealBtn();
@@ -800,6 +970,11 @@
       els.lessonCounter.textContent = `${sessionTotal} / ${sessionTotal}`;
       if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
         celebratedThisSession = true;
+        if (activeUnit === 'global' && sessionDone >= getOfficialCards().length && !state.globalChallengeDone) {
+          state.globalChallengeDone = true;
+          saveState();
+          updateHudAndProgress();
+        }
         playSfx('complete');
         launchConfetti();
       }
@@ -810,21 +985,29 @@
     els.studyCard.hidden = false;
 
     currentCard = sessionQueue.shift();
-    currentMode = resolveMode();
+    currentMode = resolveMode(currentCard);
     autoStep += 1;
     cardAnswered = false;
     scoredThisCard = false;
     requeuedCurrent = false;
+    hintUsedThisCard = false;
 
     const currentIndex = Math.min(sessionDone + 1, sessionTotal);
     els.lessonCounter.textContent = `${currentIndex} / ${sessionTotal}`;
     els.cardBadge.textContent = `${currentCard.level} · ${currentCard.category}`;
     renderVisualIcon(els.cardEmoji, currentCard.emoji, currentCard.category, 'prompt-svg', currentCard.scene || '');
     els.cardPrompt.textContent = currentCard.es;
-    els.btnSpeak.hidden = !enVoice;
+
+    const isMatch = currentMode === 'match';
+    const isDictation = currentMode === 'dictation';
+    els.promptArea.hidden = isMatch;
+    els.promptHintLabel.textContent = isDictation ? 'Escucha y escribe en inglés' : 'Traduce al inglés';
+    els.cardPrompt.hidden = isDictation;
+    els.btnDictationPlay.hidden = !isDictation;
+    els.btnSpeak.hidden = isMatch || !hasCardAudio(currentCard);
 
     const errs = sessionErrors[currentCard.id] || 0;
-    if (errs > 0) {
+    if (errs > 0 && !isMatch) {
       els.cardAttempts.hidden = false;
       els.cardAttempts.textContent = `Errores: ${errs}`;
     } else {
@@ -834,24 +1017,28 @@
     els.feedbackBox.hidden = true;
     els.feedbackBox.className = 'feedback-box';
     els.tutorBox.hidden = true;
-    els.btnHint.hidden = false;
-    els.btnReveal.hidden = false;
+    els.btnHint.hidden = isMatch;
+    els.btnReveal.hidden = isMatch;
     els.btnRetry.hidden = true;
     els.btnNext.hidden = true;
 
     els.modeChoice.hidden = currentMode !== 'choice';
     els.modeBlocks.hidden = currentMode !== 'blocks';
-    els.modeType.hidden = currentMode !== 'type';
+    els.modeType.hidden = !(currentMode === 'type' || isDictation);
+    els.modeMatch.hidden = !isMatch;
 
     if (currentMode === 'choice') {
       renderChoiceMode(currentCard);
     } else if (currentMode === 'blocks') {
       renderBlocksMode(currentCard);
+    } else if (isMatch) {
+      renderMatchMode(currentCard);
     } else {
       renderTypeMode();
+      if (isDictation) scheduleAutoSpeak(120);
     }
 
-    if (errs >= 3) {
+    if (errs >= 3 && !isMatch) {
       showTutorBox(currentCard, true);
     }
     updateKbdLegend();
@@ -914,7 +1101,7 @@
     const targetLower = new Set(targetWords.map((w) => w.toLowerCase()));
     const needed = targetWords.length <= 2 ? 3 : 2;
     const pool = [];
-    const deckCards = getDeckCards(state.deck === 'custom' ? 'all' : state.deck);
+    const deckCards = getDeckCards(activeUnit === 'global' || state.deck === 'custom' ? 'all' : state.deck);
     for (const c of deckCards) {
       if (c.id === card.id) continue;
       const words = c.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
@@ -965,6 +1152,136 @@
     finalizeAttempt(isAnswerCorrect(chosen, currentCard));
   }
 
+  function renderMatchMode(card) {
+    els.matchGrid.textContent = '';
+    const unitPool = getSessionCards();
+    const isDistinctPair = (c) =>
+      c.id !== card.id &&
+      normalizeText(c.en) !== normalizeText(card.en) &&
+      normalizeText(c.es) !== normalizeText(card.es);
+    const extraPool = shuffle(unitPool.filter(isDistinctPair));
+    const fallbackPool = extraPool.length >= 3
+      ? extraPool
+      : shuffle(getDeckCards(activeUnit === 'global' ? 'all' : state.deck).filter(isDistinctPair));
+    const pairs = [card];
+    const seenEs = new Set([normalizeText(card.es)]);
+    const seenEn = new Set([normalizeText(card.en)]);
+    for (const candidate of [...extraPool, ...fallbackPool]) {
+      if (pairs.length >= 4) break;
+      const nEs = normalizeText(candidate.es);
+      const nEn = normalizeText(candidate.en);
+      if (seenEs.has(nEs) || seenEn.has(nEn)) continue;
+      seenEs.add(nEs);
+      seenEn.add(nEn);
+      pairs.push(candidate);
+    }
+
+    const leftItems = shuffle([...pairs]);
+    const rightItems = shuffle([...pairs]);
+
+    const leftCol = document.createElement('div');
+    leftCol.className = 'match-col';
+    const rightCol = document.createElement('div');
+    rightCol.className = 'match-col';
+
+    let selectedLeft = null;
+    let selectedRight = null;
+    let matchedCount = 0;
+    let mistakes = 0;
+
+    const tryMatch = () => {
+      if (!selectedLeft || !selectedRight) return;
+      const lBtn = selectedLeft;
+      const rBtn = selectedRight;
+      selectedLeft = null;
+      selectedRight = null;
+      lBtn.classList.remove('is-selected');
+      rBtn.classList.remove('is-selected');
+
+      if (lBtn.dataset.cardId === rBtn.dataset.cardId) {
+        lBtn.classList.add('is-correct');
+        rBtn.classList.add('is-correct');
+        lBtn.disabled = true;
+        rBtn.disabled = true;
+        matchedCount += 1;
+        playSfx('correct');
+        const matchedObj = pairs.find((p) => p.id === lBtn.dataset.cardId);
+        if (matchedObj) scheduleAutoSpeak(220, matchedObj);
+
+        if (matchedCount === pairs.length) {
+          cardAnswered = true;
+          let earned = 0;
+          if (!scoredThisCard) {
+            scoredThisCard = true;
+            updateSm2(card.id, mistakes === 0);
+            sessionDone += 1;
+            if (mistakes === 0) {
+              state.streak += 1;
+              state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
+            }
+            earned = Math.max(10, 20 - mistakes * 3);
+            state.score += earned;
+          }
+          els.feedbackBox.className = 'feedback-box is-success';
+          els.feedbackTitle.textContent = earned > 0 ? `¡Parejas completadas! +${earned} pts` : '¡Parejas completadas!';
+          els.feedbackDetail.textContent = mistakes === 0 ? 'Sin errores en la ronda.' : `Errores en la ronda: ${mistakes}`;
+          els.feedbackBox.hidden = false;
+          els.btnRetry.hidden = false;
+          els.btnNext.hidden = false;
+          saveState();
+          updateHudAndProgress();
+          updateKbdLegend();
+          els.btnNext.focus();
+        }
+      } else {
+        mistakes += 1;
+        state.streak = 0;
+        playSfx('wrong');
+        lBtn.classList.add('is-wrong');
+        rBtn.classList.add('is-wrong');
+        setTimeout(() => {
+          lBtn.classList.remove('is-wrong');
+          rBtn.classList.remove('is-wrong');
+        }, 450);
+      }
+    };
+
+    leftItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-btn';
+      btn.dataset.cardId = item.id;
+      btn.textContent = item.es;
+      btn.addEventListener('click', () => {
+        if (cardAnswered || btn.disabled) return;
+        if (selectedLeft) selectedLeft.classList.remove('is-selected');
+        selectedLeft = selectedLeft === btn ? null : btn;
+        if (selectedLeft) selectedLeft.classList.add('is-selected');
+        tryMatch();
+      });
+      leftCol.appendChild(btn);
+    });
+
+    rightItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-btn';
+      btn.dataset.cardId = item.id;
+      btn.textContent = item.en;
+      btn.addEventListener('click', () => {
+        if (cardAnswered || btn.disabled) return;
+        if (selectedRight) selectedRight.classList.remove('is-selected');
+        selectedRight = selectedRight === btn ? null : btn;
+        if (selectedRight) selectedRight.classList.add('is-selected');
+        tryMatch();
+      });
+      rightCol.appendChild(btn);
+    });
+
+    els.matchGrid.appendChild(leftCol);
+    els.matchGrid.appendChild(rightCol);
+  }
+
   function renderTypeMode() {
     els.typeInput.value = '';
     els.typeInput.disabled = false;
@@ -986,7 +1303,7 @@
     finalizeAttempt(isAnswerCorrect(val, currentCard));
   }
 
-  function updateSm2(cardId, isCorrect) {
+  function updateSm2(cardId, isCorrect, quality = 'normal') {
     const prev = state.progress[cardId] || {
       interval: 0,
       easeFactor: 2.5,
@@ -996,22 +1313,26 @@
 
     if (isCorrect) {
       const repetitions = prev.repetitions + 1;
+      const easeDelta = quality === 'strong' ? 0.15 : quality === 'hard' ? 0 : 0.08;
+      const factorMult = quality === 'hard' ? Math.max(1.2, prev.easeFactor * 0.8) : prev.easeFactor;
       let interval = 1;
-      if (repetitions === 2) interval = 3;
-      else if (repetitions > 2) interval = Math.round((prev.interval || 3) * prev.easeFactor);
+      if (repetitions === 2) interval = quality === 'hard' ? 2 : 3;
+      else if (repetitions > 2) interval = Math.max(2, Math.round((prev.interval || 3) * factorMult));
+      interval = Math.min(MAX_INTERVAL_DAYS, interval);
 
       state.progress[cardId] = {
         interval,
-        easeFactor: Math.min(3.0, Number((prev.easeFactor + 0.1).toFixed(2))),
+        easeFactor: Math.min(3.0, Math.max(1.3, Number((prev.easeFactor + easeDelta).toFixed(2)))),
         repetitions,
         nextReview: Date.now() + interval * DAY_MS
       };
     } else {
+      const isMatureLapse = prev.interval >= 14 && prev.repetitions >= 3;
       state.progress[cardId] = {
-        interval: 0,
+        interval: isMatureLapse ? 1 : 0,
         easeFactor: Math.max(1.3, Number((prev.easeFactor - 0.2).toFixed(2))),
-        repetitions: 0,
-        nextReview: Date.now()
+        repetitions: isMatureLapse ? 1 : 0,
+        nextReview: isMatureLapse ? Date.now() + DAY_MS : Date.now()
       };
     }
   }
@@ -1023,11 +1344,16 @@
       let earned = 0;
       if (!scoredThisCard) {
         scoredThisCard = true;
-        updateSm2(currentCard.id, true);
+        const hadErrors = (sessionErrors[currentCard.id] || 0) > 0;
+        const isWrittenMode = currentMode === 'type' || currentMode === 'dictation';
+        const quality = isWrittenMode && !hintUsedThisCard && !hadErrors
+          ? 'strong'
+          : (hintUsedThisCard || hadErrors ? 'hard' : 'normal');
+        updateSm2(currentCard.id, true, quality);
         sessionDone += 1;
         state.streak += 1;
         state.bestStreak = Math.max(state.bestStreak || 0, state.streak);
-        if (currentMode === 'type') {
+        if (isWrittenMode) {
           state.typeCorrectCount = (state.typeCorrectCount || 0) + 1;
         }
         const bonus = Math.min(20, state.streak * 2);
@@ -1035,13 +1361,17 @@
         state.score += earned;
       }
 
+      if (currentMode === 'dictation') els.cardPrompt.hidden = false;
       els.feedbackBox.className = 'feedback-box is-success';
       els.feedbackTitle.textContent = earned > 0 ? `¡Correcto! +${earned} pts` : '¡Correcto! (práctica repetida)';
-      els.feedbackDetail.textContent = `Respuesta: "${currentCard.en}"`;
+      els.feedbackDetail.textContent = currentMode === 'dictation'
+        ? `Respuesta: "${currentCard.en}" · ${currentCard.es}`
+        : `Respuesta: "${currentCard.en}"`;
       els.btnHint.hidden = true;
       els.btnReveal.hidden = true;
       els.btnRetry.hidden = currentMode === 'choice';
       playSfx('correct');
+      if (currentMode !== 'dictation') scheduleAutoSpeak(300);
     } else {
       updateSm2(currentCard.id, false);
       playSfx('wrong');
@@ -1057,9 +1387,11 @@
         els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
         els.feedbackDetail.textContent = 'Pulsa "Repetir", pide una "Pista" o "Ver respuesta".';
       } else {
+        if (currentMode === 'dictation') els.cardPrompt.hidden = false;
         els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
         els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
         els.btnReveal.hidden = true;
+        if (currentMode !== 'dictation') scheduleAutoSpeak(320);
       }
 
       if (!requeuedCurrent) {
@@ -1103,8 +1435,12 @@
 
     if (currentMode === 'blocks') {
       renderBlocksMode(currentCard);
-    } else if (currentMode === 'type') {
+    } else if (currentMode === 'match') {
+      renderMatchMode(currentCard);
+    } else if (currentMode === 'type' || currentMode === 'dictation') {
+      if (currentMode === 'dictation') els.cardPrompt.hidden = true;
       renderTypeMode();
+      if (currentMode === 'dictation') scheduleAutoSpeak(120);
     }
     updateKbdLegend();
   }
@@ -1116,6 +1452,7 @@
       updateSm2(currentCard.id, false);
     }
     cardAnswered = true;
+    if (currentMode === 'dictation') els.cardPrompt.hidden = false;
 
     if (currentMode === 'choice') {
       Array.from(els.choiceGrid.querySelectorAll('.choice-btn')).forEach((b) => {
@@ -1146,6 +1483,7 @@
     els.btnReveal.hidden = true;
     els.btnRetry.hidden = true;
     els.btnNext.hidden = false;
+    scheduleAutoSpeak(150);
 
     saveState();
     updateHudAndProgress();
@@ -1159,7 +1497,10 @@
     const firstLetters = firstWord.slice(0, Math.min(2, firstWord.length));
 
     els.tutorTitle.textContent = includeExample ? 'Ayuda y explicación' : 'Pista y consejo';
-    els.tutorWhy.textContent = `Consejo: ${card.hint || 'Presta atención al orden sujeto + verbo en inglés.'}`;
+    const baseHint = card.hint || 'Presta atención al orden sujeto + verbo en inglés.';
+    els.tutorWhy.textContent = currentMode === 'dictation'
+      ? `Significado: "${card.es}" · Consejo: ${baseHint}`
+      : `Consejo: ${baseHint}`;
     els.tutorSuggestion.textContent = `Sugerencia: Empieza con "${firstLetters}..." (${words.length} ${words.length === 1 ? 'palabra' : 'palabras'}).`;
     if (includeExample) {
       els.tutorExample.textContent = card.example ? `Ejemplo: ${card.example}` : `Ejemplo: ${card.en} — ${card.es}`;
@@ -1173,6 +1514,13 @@
 
   function renderAchievementsView() {
     const achievements = getAchievements();
+    const practicedCount = Object.keys(state.progress).length;
+    const canDownloadPng = practicedCount >= MIN_PNG_CARDS;
+    els.btnShareSummaryPng.disabled = !canDownloadPng;
+    els.btnShareSummaryPng.textContent = canDownloadPng
+      ? '📸 Descargar tarjeta PNG'
+      : `🔒 Practica ${MIN_PNG_CARDS} tarjetas (${practicedCount}/${MIN_PNG_CARDS})`;
+
     els.achievementsGrid.textContent = '';
     achievements.forEach((ach) => {
       const card = document.createElement('article');
@@ -1181,7 +1529,7 @@
       const icon = document.createElement('div');
       icon.className = 'unit-icon';
       icon.setAttribute('aria-hidden', 'true');
-      renderVisualIcon(icon, ach.icon, '', 'unit-svg');
+      renderVisualIcon(icon, ach.icon, '', 'unit-svg', '', false);
 
       const body = document.createElement('div');
       body.className = 'unit-body';
@@ -1213,7 +1561,10 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-secondary btn-sm';
-        btn.textContent = '📸 Descargar PNG';
+        btn.disabled = !canDownloadPng;
+        btn.textContent = canDownloadPng
+          ? '📸 Descargar PNG'
+          : `🔒 Requiere ${MIN_PNG_CARDS} tarjetas (${practicedCount}/${MIN_PNG_CARDS})`;
         btn.addEventListener('click', () => downloadAchievementPng(ach));
         actions.appendChild(btn);
         body.appendChild(actions);
@@ -1236,6 +1587,7 @@
   }
 
   function downloadAchievementPng(achievement = null) {
+    if (Object.keys(state.progress).length < MIN_PNG_CARDS) return;
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 630;
@@ -1267,27 +1619,33 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f1f5f9';
     ctx.font = '800 38px system-ui, sans-serif';
-    ctx.fillText('DayOne — Inglés Americano A1–A2', 180, 126);
+    ctx.fillText('DayOne — Inglés A1–A2 & Dev', 180, 126);
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 22px system-ui, sans-serif';
     ctx.fillText('Repetición espaciada + Recuerdo activo', 180, 158);
 
     // Logro o progreso general
-    const allCards = [...getDeckCards('a1'), ...getDeckCards('a2')];
+    const allCards = getOfficialCards();
     const stats = getDueStats(allCards, Date.now());
+    const learner = (state.learnerName || '').trim();
+    if (learner) {
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '700 26px system-ui, sans-serif';
+      ctx.fillText(`🎓 Estudiante: ${learner}`, 84, 224, 1032);
+    }
     const heading = achievement
       ? `${achievement.icon}  Logro: ${achievement.title}`
       : '🚀  Mi progreso en DayOne';
     const subline = achievement
       ? achievement.desc
-      : `Dominadas ${stats.mastered} de ${stats.total} tarjetas oficiales (A1 + A2)`;
+      : `Dominadas ${stats.mastered} de ${stats.total} tarjetas oficiales (A1 + A2 + Dev)`;
 
     ctx.fillStyle = '#10b981';
     ctx.font = '800 50px system-ui, sans-serif';
-    ctx.fillText(heading, 84, 285);
+    ctx.fillText(heading, 84, 285, 1032);
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '500 28px system-ui, sans-serif';
-    ctx.fillText(subline, 84, 338);
+    ctx.fillText(subline, 84, 338, 1032);
 
     // Tarjetas de métricas
     const metrics = [
@@ -1314,8 +1672,8 @@
       : 'https://kennywaddell.github.io/DayOne-EN/';
     ctx.fillStyle = '#94a3b8';
     ctx.font = '600 21px system-ui, sans-serif';
-    ctx.fillText(`Web: ${appUrl}`, 84, 535);
-    ctx.fillText('Repo: github.com/KennyWaddell/DayOne-EN · Licencia GPLv3', 84, 566);
+    ctx.fillText(`Web: ${appUrl}`, 84, 535, 1032);
+    ctx.fillText('Repo: github.com/KennyWaddell/DayOne-EN · Licencia GPLv3', 84, 566, 1032);
 
     const link = document.createElement('a');
     link.download = achievement ? `dayone-${achievement.id}.png` : 'dayone-progreso.png';
@@ -1326,6 +1684,7 @@
   }
 
   function switchView(viewName) {
+    if (viewName !== 'study') clearAutoSpeak();
     Object.entries(els.views).forEach(([key, section]) => {
       section.hidden = key !== viewName;
     });
@@ -1436,6 +1795,7 @@
     resetCustomForm();
     saveState();
     renderCustomList();
+    updateHudAndProgress();
   }
 
   function startEditCustomCard(card) {
@@ -1462,6 +1822,7 @@
     delete state.progress[id];
     saveState();
     renderCustomList();
+    updateHudAndProgress();
   }
 
   function handleBulkImport() {
@@ -1501,6 +1862,7 @@
         return;
       }
       renderCustomList();
+      updateHudAndProgress();
       showInlineMsg(els.bulkMsg, `Se importaron ${added} tarjetas.`);
     } else {
       showInlineMsg(els.bulkMsg, 'No se detectaron líneas válidas (usa "español = inglés").');
@@ -1629,11 +1991,12 @@
   }
 
   function escapeCsvCell(value) {
-    const str = String(value || '');
-    if (/[",\r\n]/.test(str)) {
-      return `"${str.replace(/"/g, '""')}"`;
+    const raw = String(value || '');
+    const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+    if (/[",\r\n]/.test(safe)) {
+      return `"${safe.replace(/"/g, '""')}"`;
     }
-    return str;
+    return safe;
   }
 
   function exportAnkiCsv() {
@@ -1686,6 +2049,7 @@
         }
         applyTheme();
         applySfxUI();
+        applyAutoAudioUI();
         renderCustomList();
         renderRoadmap();
         showInlineMsg(els.backupMsg, 'Respaldo importado correctamente.');
@@ -1709,7 +2073,8 @@
       return;
     }
 
-    if (!isTyping && (event.key === 'r' || event.key === 'R')) {
+    if ((!isTyping || event.altKey) && (event.key === 'r' || event.key === 'R')) {
+      event.preventDefault();
       speakCurrent();
       return;
     }
@@ -1767,9 +2132,15 @@
   function init() {
     applyTheme();
     applySfxUI();
+    applyAutoAudioUI();
 
     els.btnHome.addEventListener('click', () => switchView('study'));
     els.hudAchievementsBtn.addEventListener('click', () => switchView('achievements'));
+    els.learnerNameInput.value = state.learnerName || '';
+    els.learnerNameInput.addEventListener('input', () => {
+      state.learnerName = els.learnerNameInput.value.slice(0, 36);
+      saveState();
+    });
     els.btnShareSummaryPng.addEventListener('click', () => downloadAchievementPng(null));
     els.sfxToggle.addEventListener('click', toggleSfx);
     els.themeToggle.addEventListener('click', toggleTheme);
@@ -1786,13 +2157,17 @@
     });
 
     els.btnRandomMix.addEventListener('click', () => startSession(null));
-    els.btnBackRoadmap.addEventListener('click', renderRoadmap);
+    els.btnGlobalChallenge.addEventListener('click', () => startSession('global'));
+    els.btnBackRoadmap.addEventListener('click', () => {
+      clearAutoSpeak();
+      renderRoadmap();
+    });
     els.btnRestartLesson.addEventListener('click', () => {
       autoStep = 0;
       sessionErrors = {};
       practiceAnyway = true;
-      const cards = activeUnit ? getUnitCards(state.deck, activeUnit) : getDeckCards(state.deck);
-      sessionQueue = activeUnit ? [...cards] : shuffle([...cards]);
+      const cards = getSessionCards();
+      sessionQueue = activeUnit && activeUnit !== 'global' ? [...cards] : shuffle([...cards]);
       sessionTotal = sessionQueue.length;
       sessionDone = 0;
       celebratedThisSession = false;
@@ -1819,7 +2194,9 @@
       renderNextCard();
     });
 
+    els.btnAutoAudio.addEventListener('click', toggleAutoAudio);
     els.btnSpeak.addEventListener('click', speakCurrent);
+    els.btnDictationPlay.addEventListener('click', speakCurrent);
 
     els.btnBlocksClear.addEventListener('click', () => {
       if (cardAnswered) return;
@@ -1830,7 +2207,10 @@
     els.btnBlocksCheck.addEventListener('click', checkBlocksAnswer);
     els.modeType.addEventListener('submit', checkTypeAnswer);
     els.btnHint.addEventListener('click', () => {
-      if (currentCard) showTutorBox(currentCard, false);
+      if (currentCard) {
+        hintUsedThisCard = true;
+        showTutorBox(currentCard, false);
+      }
     });
     resetRevealBtn = setupTwoStepDanger(
       els.btnReveal,
@@ -1854,6 +2234,7 @@
         state.customCards = [];
         saveState();
         renderCustomList();
+        updateHudAndProgress();
       }
     );
 
@@ -1868,6 +2249,7 @@
         state.streak = 0;
         state.bestStreak = 0;
         state.typeCorrectCount = 0;
+        state.globalChallengeDone = false;
         state.progress = {};
         sessionErrors = {};
         sessionQueue = [];

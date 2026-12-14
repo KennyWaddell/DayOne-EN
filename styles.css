@@ -40,6 +40,8 @@
   --danger: #dc2626;
   --danger-hover: #b91c1c;
   --danger-shadow: #991b1b;
+  --warn: #f59e0b;
+  --chip-active-color: #34d399;
   --focus: #38bdf8;
 }
 
@@ -67,6 +69,8 @@
   --danger: #dc2626;
   --danger-hover: #b91c1c;
   --danger-shadow: #991b1b;
+  --warn: #d97706;
+  --chip-active-color: #047857;
   --focus: #0284c7;
 }
 
@@ -262,8 +266,8 @@ body {
 }
 
 .icon-btn-sm {
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .nav-tabs {
@@ -337,11 +341,28 @@ body {
   cursor: pointer;
 }
 
-#btn-random-mix {
+.roadmap-actions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: var(--space-2);
+}
+
+#btn-random-mix,
+#btn-global-challenge {
   width: 100%;
   min-height: 44px;
   border-radius: 999px;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
+}
+
+.btn-challenge {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--text);
+}
+
+.btn-challenge:hover {
+  border-color: var(--warn);
 }
 
 .level-pill:hover {
@@ -627,6 +648,36 @@ select,
   color: var(--accent-ink);
 }
 
+.btn-chip-toggle {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-chip-toggle.is-active {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: var(--chip-active-color);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.btn-dictation-play {
+  min-height: 48px;
+  margin-top: var(--space-2);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .attempts-badge {
   padding: 4px 10px;
   border-radius: 999px;
@@ -805,6 +856,66 @@ select,
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+/* Emparejar tarjetas */
+.match-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.match-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.match-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  border-bottom: 3px solid var(--border-strong);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.match-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.match-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+}
+
+.match-btn.is-selected {
+  border-color: var(--focus);
+  background: var(--tutor-bg);
+  color: var(--tutor-text);
+}
+
+.match-btn.is-correct {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.match-btn.is-wrong {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
+.match-btn:disabled {
+  cursor: default;
 }
 
 /* Botones táctiles */
@@ -1159,6 +1270,33 @@ kbd {
   gap: var(--space-3);
 }
 
+.share-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.share-name-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.share-name-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.share-name-input {
+  width: 100%;
+  min-width: 0;
+}
+
 .achievement-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1268,12 +1406,38 @@ kbd {
     gap: var(--space-2);
   }
 
+  .roadmap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
   .level-pill,
-  #btn-random-mix {
+  #btn-random-mix,
+  #btn-global-challenge {
     width: auto;
     min-height: 42px;
     padding: 8px 14px;
     font-size: 0.9rem;
+  }
+
+  .share-controls {
+    width: auto;
+    align-items: flex-end;
+  }
+
+  .share-name-field {
+    width: 240px;
+    flex: 0 0 auto;
+  }
+
+  .icon-btn-sm,
+  .btn-chip-toggle {
+    min-height: 38px;
+  }
+
+  .icon-btn-sm {
+    min-width: 38px;
   }
 
   .btn-sm {

@@ -1,7 +1,7 @@
 {
-  "name": "DayOne — Inglés Americano A1 & A2",
+  "name": "DayOne — Inglés A1–A2 & Dev",
   "short_name": "DayOne",
-  "description": "Plataforma web ligera para hispanohablantes que enseña inglés americano A1 y A2 con repetición espaciada.",
+  "description": "Plataforma web ligera para hispanohablantes con inglés americano A1–A2 e inglés de programación, repetición espaciada y audio offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dayone-v10';
+const CACHE_NAME = 'dayone-v15';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const ASSETS = [
   './icon.svg',
   './data/a1.js',
   './data/a2.js',
+  './data/dev.js',
+  './data/audio_map.js',
+  './assets/audio/voices.ogg',
   './assets/icons/apple.svg',
   './assets/icons/books.svg',
   './assets/icons/briefcase.svg',
@@ -77,7 +80,13 @@ const ASSETS = [
   './assets/scenes/weather.svg',
   './assets/scenes/winners.svg',
   './assets/scenes/work.svg',
-  './assets/scenes/workout.svg'
+  './assets/scenes/workout.svg',
+  './assets/scenes/bug.svg',
+  './assets/scenes/code.svg',
+  './assets/scenes/coding.svg',
+  './assets/scenes/database.svg',
+  './assets/scenes/dev.svg',
+  './assets/scenes/server.svg'
 ];
 
 self.addEventListener('install', (event) => {
@@ -98,6 +107,8 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
