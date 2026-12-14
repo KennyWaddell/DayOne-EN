@@ -7,7 +7,7 @@ Plataforma web ligera para hispanohablantes que quieren aprender y practicar **i
 Tienes dos formas de usar DayOne:
 
 ### 1. En línea / como app instalada (PWA)
-Cuando esté desplegada en **GitHub Pages** o **Netlify**, puedes abrirla desde el navegador de tu computadora o celular e instalarla como **Progressive Web App (PWA)** para seguir estudiando sin conexión después de la primera carga.
+Ábrela directamente en **[https://kennywaddell.github.io/DayOne-EN/](https://kennywaddell.github.io/DayOne-EN/)** desde el navegador de tu computadora o celular, e instálala como **Progressive Web App (PWA)** para seguir estudiando sin conexión después de la primera carga.
 
 ### 2. Descargando el código fuente (`.zip`, 100% local sin internet)
 1. Descarga el repositorio en formato `.zip` y descomprímelo.
