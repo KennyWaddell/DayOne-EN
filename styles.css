@@ -437,9 +437,10 @@ body {
 
 .unit-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 4px var(--space-2);
   margin-bottom: 4px;
 }
 
@@ -449,12 +450,14 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--accent);
+  white-space: nowrap;
 }
 
 .unit-status {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .unit-title {
