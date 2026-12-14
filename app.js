@@ -175,27 +175,31 @@
   // Definición de unidades ordenadas por nivel
   const UNITS = {
     a1: [
-      { id: 'a1-u1', num: 1, title: 'Saludos y Cortesía', icon: '👋', scene: 'hello', desc: 'Hola, buenos días, gracias y por favor.', categories: ['Saludos', 'Cortesía'] },
-      { id: 'a1-u2', num: 2, title: 'Presentación', icon: '🪪', scene: 'profile', desc: 'Tu nombre, de dónde eres y conocer gente.', categories: ['Presentación'] },
-      { id: 'a1-u3', num: 3, title: 'Verbo To Be y Negación', icon: '🍔', scene: 'chat', desc: 'Estados básicos, edad, hambre, sed y decir que no.', categories: ['Verbo To Be', 'Negación'] },
-      { id: 'a1-u4', num: 4, title: 'Preguntas y Tiempo', icon: '⌚', scene: 'questions', desc: 'Dónde está algo, precios y qué hora es.', categories: ['Preguntas', 'Tiempo', 'Números'] },
-      { id: 'a1-u5', num: 5, title: 'Comida, Familia y Objetos', icon: '🍎', scene: 'coffee', desc: 'Gustos, posesiones, colores y cosas cotidianas.', categories: ['Comida', 'Familia', 'Objetos', 'Colores'] },
-      { id: 'a1-u6', num: 6, title: 'Rutina, Lugares y Clima', icon: '☀️', scene: 'weather', desc: 'Trabajo, estudio, transporte y el tiempo.', categories: ['Rutina', 'Lugares', 'Habilidad', 'Clima'] }
+      { id: 'a1-u1', num: 1, title: 'Saludos y Cortesía', icon: '👋', desc: 'Hola, buenos días, gracias y por favor.', categories: ['Saludos', 'Cortesía'] },
+      { id: 'a1-u2', num: 2, title: 'Presentación', icon: '🪪', desc: 'Tu nombre, de dónde eres y conocer gente.', categories: ['Presentación'] },
+      { id: 'a1-u3', num: 3, title: 'Verbo To Be y Negación', icon: '🍔', desc: 'Estados básicos, edad, hambre, sed y decir que no.', categories: ['Verbo To Be', 'Negación'] },
+      { id: 'a1-u4', num: 4, title: 'Preguntas y Tiempo', icon: '⌚', desc: 'Dónde está algo, precios y qué hora es.', categories: ['Preguntas', 'Tiempo'] },
+      { id: 'a1-u5', num: 5, title: 'Comida, Familia y Objetos', icon: '🍎', desc: 'Gustos, posesiones y cosas cotidianas.', categories: ['Comida', 'Familia', 'Objetos'] },
+      { id: 'a1-u6', num: 6, title: 'Rutina, Lugares y Clima', icon: '☀️', desc: 'Trabajo, estudio, transporte y el tiempo.', categories: ['Rutina', 'Lugares', 'Habilidad', 'Clima'] },
+      { id: 'a1-u7', num: 7, title: 'Alfabeto, Números y Colores', icon: '🔢', desc: 'Vocales, deletreo, números 1–100, horas y colores.', categories: ['Alfabeto', 'Números', 'Colores'] },
+      { id: 'a1-u8', num: 8, title: 'Días, Meses y Verbos Base', icon: '📅', desc: 'Semana, meses, estaciones, pronombres, to have y to do.', categories: ['Días y Meses', 'Estaciones', 'Pronombres y Verbos'] },
+      { id: 'a1-u9', num: 9, title: 'Animales, Cuerpo y Cocina', icon: '🐾', desc: 'Animales comunes, partes del cuerpo y cocina diaria.', categories: ['Animales', 'Cuerpo Humano', 'Cocina'] }
     ],
     a2: [
-      { id: 'a2-u1', num: 1, title: 'Pasado Simple', icon: '🎬', scene: 'movie', desc: 'Hablar de lo que hiciste ayer y verbos irregulares.', categories: ['Pasado Simple', 'Pasado To Be'] },
-      { id: 'a2-u2', num: 2, title: 'Planes y Futuro', icon: '✈️', scene: 'travel', desc: 'Usar going to y will para el futuro.', categories: ['Futuro (Going to)', 'Futuro (Will)', 'Planes'] },
-      { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', scene: 'winners', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
-      { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', scene: 'doctor', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
-      { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', scene: 'shopping', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] }
+      { id: 'a2-u1', num: 1, title: 'Pasado Simple', icon: '🎬', desc: 'Hablar de lo que hiciste ayer y verbos irregulares.', categories: ['Pasado Simple', 'Pasado To Be'] },
+      { id: 'a2-u2', num: 2, title: 'Planes y Futuro', icon: '✈️', desc: 'Usar going to y will para el futuro.', categories: ['Futuro (Going to)', 'Futuro (Will)', 'Planes'] },
+      { id: 'a2-u3', num: 3, title: 'Comparar y Describir', icon: '🏆', desc: 'Comparativos, superlativos y cantidades.', categories: ['Comparativos', 'Superlativos', 'Cuantificadores', 'Descripciones'] },
+      { id: 'a2-u4', num: 4, title: 'Modales y Experiencias', icon: '🩺', desc: 'Consejos, obligaciones y presente perfecto.', categories: ['Modales', 'Presente Continuo', 'Presente Perfecto', 'Frecuencia'] },
+      { id: 'a2-u5', num: 5, title: 'Vida diaria y Condicionales', icon: '☔', desc: 'Restaurante, compras, trabajo y condicional.', categories: ['Conectores', 'Restaurante', 'Direcciones', 'Trabajo', 'Compras', 'Tiempo', 'Salud', 'Tiempo libre', 'Posesión', 'Preferencias', 'Condicional 0/1', 'Conversación'] },
+      { id: 'a2-u6', num: 6, title: 'Adverbios, To Do/Have y Hogar', icon: '🏃', desc: 'Frecuencia, obligaciones, cocina y salud práctica.', categories: ['Adverbios', 'Verbos To Do y Have', 'Vida Cotidiana'] }
     ],
     dev: [
-      { id: 'dev-u1', num: 1, title: 'HTML y Formularios', icon: '📄', scene: 'code', desc: 'Etiquetas, atributos, entradas y enlaces web.', categories: ['HTML'] },
-      { id: 'dev-u2', num: 2, title: 'CSS y Diseño', icon: '🎨', scene: 'coding', desc: 'Medidas, márgenes, Flexbox, Grid y responsive.', categories: ['CSS'] },
-      { id: 'dev-u3', num: 3, title: 'JavaScript y Lógica', icon: '⚡', scene: 'dev', desc: 'Tipos, arreglos, funciones, eventos y fetch.', categories: ['JavaScript'] },
-      { id: 'dev-u4', num: 4, title: 'Consola, Errores y Git', icon: '🛠️', scene: 'bug', desc: 'Mensajes HTTP/CLI, .env y flujo diario en Git.', categories: ['Consola y Git'] },
-      { id: 'dev-u5', num: 5, title: 'Python y Entornos', icon: '🐍', scene: 'coding', desc: 'Funciones, listas, diccionarios, venv, pip y errores.', categories: ['Python'] },
-      { id: 'dev-u6', num: 6, title: 'SQL, Bases de Datos y Auth', icon: '🗄️', scene: 'database', desc: 'Tablas, claves, consultas, RLS, políticas y APIs.', categories: ['SQL y Bases de Datos'] }
+      { id: 'dev-u1', num: 1, title: 'HTML y Formularios', icon: '📄', desc: 'Etiquetas, atributos, entradas y enlaces web.', categories: ['HTML'] },
+      { id: 'dev-u2', num: 2, title: 'CSS y Diseño', icon: '🎨', desc: 'Medidas, márgenes, Flexbox, Grid y responsive.', categories: ['CSS'] },
+      { id: 'dev-u3', num: 3, title: 'JavaScript y Lógica', icon: '⚡', desc: 'Tipos, arreglos, funciones, eventos y fetch.', categories: ['JavaScript'] },
+      { id: 'dev-u4', num: 4, title: 'Consola, Errores y Git', icon: '🛠️', desc: 'Mensajes HTTP/CLI, .env y flujo diario en Git.', categories: ['Consola y Git'] },
+      { id: 'dev-u5', num: 5, title: 'Python y Entornos', icon: '🐍', desc: 'Funciones, listas, diccionarios, venv, pip y errores.', categories: ['Python'] },
+      { id: 'dev-u6', num: 6, title: 'SQL, Bases de Datos y Auth', icon: '🗄️', desc: 'Tablas, claves, consultas, RLS, políticas y APIs.', categories: ['SQL y Bases de Datos'] }
     ]
   };
 
@@ -203,6 +207,7 @@
     theme: 'dark',
     soundEnabled: true,
     autoAudio: true,
+    direction: 'es-en',
     deck: 'a1',
     mode: 'auto',
     learnerName: '',
@@ -211,6 +216,7 @@
     streak: 0,
     bestStreak: 0,
     typeCorrectCount: 0,
+    dictationCorrectCount: 0,
     progress: {},
     customCards: []
   });
@@ -232,9 +238,16 @@
   let practiceAnyway = false;
   let enVoice = null;
   let spriteAudio = null;
+  let spriteBlobUrl = '';
+  let spriteBlobPromise = null;
   let spriteTimer = null;
+  let spriteUnlocked = false;
+  let isSpritePlaying = false;
+  let activeClipBounds = null;
   let pendingSpriteClip = null;
+  let clipReqToken = 0;
   let autoSpeakTimer = null;
+  let repeatSeqToken = 0;
   let deferredInstallPrompt = null;
   let audioCtx = null;
   let resetRevealBtn = () => {};
@@ -282,6 +295,7 @@
     cardBadge: $('card-badge'),
     modePills: Array.from(document.querySelectorAll('.mode-pill')),
     cardAttempts: $('card-attempts'),
+    btnDirection: $('btn-direction'),
     btnAutoAudio: $('btn-auto-audio'),
     btnSpeak: $('btn-speak'),
     promptArea: $('prompt-area'),
@@ -297,9 +311,11 @@
     btnBlocksClear: $('btn-blocks-clear'),
     btnBlocksCheck: $('btn-blocks-check'),
     modeType: $('mode-type'),
+    typeLabel: $('type-label'),
     typeInput: $('type-input'),
     btnTypeCheck: $('btn-type-check'),
     modeMatch: $('mode-match'),
+    matchLabel: $('match-label'),
     matchGrid: $('match-grid'),
     feedbackBox: $('feedback-box'),
     feedbackTitle: $('feedback-title'),
@@ -363,6 +379,7 @@
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
     if (typeof raw.soundEnabled === 'boolean') base.soundEnabled = raw.soundEnabled;
     if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
+    if (raw.direction === 'es-en' || raw.direction === 'en-es') base.direction = raw.direction;
     if (['a1', 'a2', 'dev', 'custom'].includes(raw.deck)) base.deck = raw.deck;
     if (['auto', 'choice', 'blocks', 'type', 'dictation', 'match'].includes(raw.mode)) base.mode = raw.mode;
     if (typeof raw.learnerName === 'string') {
@@ -380,6 +397,9 @@
     }
     if (typeof raw.typeCorrectCount === 'number' && Number.isFinite(raw.typeCorrectCount) && raw.typeCorrectCount >= 0) {
       base.typeCorrectCount = Math.floor(raw.typeCorrectCount);
+    }
+    if (typeof raw.dictationCorrectCount === 'number' && Number.isFinite(raw.dictationCorrectCount) && raw.dictationCorrectCount >= 0) {
+      base.dictationCorrectCount = Math.floor(raw.dictationCorrectCount);
     }
     if (raw.progress && typeof raw.progress === 'object' && !Array.isArray(raw.progress)) {
       for (const [k, v] of Object.entries(raw.progress)) {
@@ -441,7 +461,26 @@
       .trim();
   }
 
-  function isAnswerCorrect(userText, card) {
+  function normalizeSpanishText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[.,!?¡¿"';:()]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isAnswerCorrect(userText, card, reverse = false) {
+    if (reverse) {
+      const normEs = normalizeSpanishText(userText);
+      if (!normEs) return false;
+      if (normEs === normalizeSpanishText(card.es)) return true;
+      if (Array.isArray(card.altsEs)) {
+        return card.altsEs.some((alt) => normalizeSpanishText(alt) === normEs);
+      }
+      return false;
+    }
     const normUser = normalizeText(userText);
     if (!normUser) return false;
     if (normUser === normalizeText(card.en)) return true;
@@ -485,34 +524,47 @@
       }
 
       const now = audioCtx.currentTime;
-      const playTone = (freq, startOffset, duration, type = 'triangle', peak = 0.5) => {
+      const playChime = (freq, startOffset, duration, peak = 0.34, shimmer = true) => {
+        const t0 = now + startOffset;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        const t0 = now + startOffset;
-        const sustainEnd = t0 + Math.max(0.03, duration * 0.65);
-        osc.type = type;
+        osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t0);
         gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(peak, t0 + 0.015);
-        gain.gain.linearRampToValueAtTime(peak * 0.85, sustainEnd);
+        gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start(t0);
         osc.stop(t0 + duration + 0.02);
+
+        if (shimmer) {
+          const over = audioCtx.createOscillator();
+          const overGain = audioCtx.createGain();
+          over.type = 'sine';
+          over.frequency.setValueAtTime(freq * 2, t0);
+          overGain.gain.setValueAtTime(0.0001, t0);
+          overGain.gain.linearRampToValueAtTime(peak * 0.28, t0 + 0.01);
+          overGain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * 0.65);
+          over.connect(overGain);
+          overGain.connect(audioCtx.destination);
+          over.start(t0);
+          over.stop(t0 + duration + 0.02);
+        }
       };
 
       if (kind === 'correct') {
-        playTone(587.33, 0, 0.15, 'triangle', 0.5);
-        playTone(880, 0.11, 0.24, 'triangle', 0.55);
+        playChime(523.25, 0, 0.14, 0.32, true);
+        playChime(659.25, 0.07, 0.16, 0.34, true);
+        playChime(783.99, 0.14, 0.24, 0.34, true);
       } else if (kind === 'wrong') {
-        playTone(329.63, 0, 0.16, 'triangle', 0.48);
-        playTone(261.63, 0.12, 0.24, 'triangle', 0.5);
+        playChime(293.66, 0, 0.14, 0.28, false);
+        playChime(220.0, 0.11, 0.24, 0.3, false);
       } else if (kind === 'complete') {
-        playTone(523.25, 0, 0.16, 'triangle', 0.5);
-        playTone(659.25, 0.12, 0.16, 'triangle', 0.5);
-        playTone(783.99, 0.24, 0.18, 'triangle', 0.52);
-        playTone(1046.5, 0.36, 0.4, 'triangle', 0.58);
+        playChime(523.25, 0, 0.15, 0.32, true);
+        playChime(659.25, 0.09, 0.15, 0.33, true);
+        playChime(783.99, 0.18, 0.18, 0.34, true);
+        playChime(1046.5, 0.27, 0.36, 0.36, true);
       }
     } catch {
       // Ignorar si Web Audio está bloqueado
@@ -538,6 +590,30 @@
     return Boolean(enVoice);
   }
 
+  function applyDirectionUI() {
+    if (!els.btnDirection) return;
+    const rev = state.direction === 'en-es';
+    els.btnDirection.classList.toggle('is-active', rev);
+    els.btnDirection.setAttribute('aria-pressed', rev ? 'true' : 'false');
+    els.btnDirection.textContent = rev ? '⇄ EN→ES' : '⇄ ES→EN';
+    els.btnDirection.title = rev
+      ? 'Modo inverso: ves inglés y traduces al español (pulsa para cambiar)'
+      : 'Modo normal: ves español y traduces al inglés (pulsa para invertir)';
+  }
+
+  function toggleDirection() {
+    unlockSpriteAudio();
+    state.direction = state.direction === 'en-es' ? 'es-en' : 'en-es';
+    applyDirectionUI();
+    saveState();
+    if (currentCard && !cardAnswered) {
+      sessionQueue.unshift(currentCard);
+      renderNextCard();
+    } else if (cardAnswered && !els.lessonPanel.hidden) {
+      renderNextCard();
+    }
+  }
+
   function applyAutoAudioUI() {
     if (!els.btnAutoAudio) return;
     const on = Boolean(state.autoAudio);
@@ -547,54 +623,183 @@
   }
 
   function toggleAutoAudio() {
+    unlockSpriteAudio();
     state.autoAudio = !state.autoAudio;
     applyAutoAudioUI();
     saveState();
     if (state.autoAudio && currentCard && currentMode !== 'match') {
-      speakCard(currentCard);
+      speakCardTimes(currentCard, 1);
     }
   }
 
+  function finishActiveSlice() {
+    clearTimeout(spriteTimer);
+    const bounds = activeClipBounds;
+    activeClipBounds = null;
+    isSpritePlaying = false;
+    if (spriteAudio && !spriteAudio.paused) {
+      spriteAudio.pause();
+    }
+    if (bounds && typeof bounds.onEnded === 'function') {
+      bounds.onEnded();
+    }
+  }
+
+  function startClipPlayback(bounds) {
+    if (!spriteAudio || activeClipBounds !== bounds) return;
+    bounds.waitingSeek = false;
+    spriteAudio.muted = false;
+    spriteAudio.play().catch(() => {});
+    clearTimeout(spriteTimer);
+    const remainingMs = Math.max(250, Math.round((bounds.endSec - spriteAudio.currentTime + 0.12) * 1000));
+    spriteTimer = setTimeout(() => {
+      if (activeClipBounds === bounds) finishActiveSlice();
+    }, remainingMs);
+  }
+
+  function preloadSpriteBlob() {
+    if (spriteBlobUrl) return Promise.resolve(spriteBlobUrl);
+    if (!window.location.protocol.startsWith('http')) return Promise.resolve('');
+    if (spriteBlobPromise) return spriteBlobPromise;
+    spriteBlobPromise = fetch('./assets/audio/voices.ogg')
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob) return '';
+        spriteBlobUrl = URL.createObjectURL(blob);
+        if (spriteAudio && !isSpritePlaying && !pendingSpriteClip && spriteAudio.src !== spriteBlobUrl) {
+          spriteAudio.src = spriteBlobUrl;
+          spriteAudio.load();
+        }
+        return spriteBlobUrl;
+      })
+      .catch(() => '')
+      .finally(() => {
+        spriteBlobPromise = null;
+      });
+    return spriteBlobPromise;
+  }
+
   function ensureSpriteAudio() {
+    preloadSpriteBlob();
     if (spriteAudio) return spriteAudio;
-    spriteAudio = new Audio('./assets/audio/voices.ogg');
+    spriteAudio = new Audio(spriteBlobUrl || './assets/audio/voices.ogg');
     spriteAudio.preload = 'auto';
     spriteAudio.addEventListener('loadedmetadata', () => {
       if (!pendingSpriteClip) return;
       const clip = pendingSpriteClip;
       pendingSpriteClip = null;
-      playLoadedSlice(clip.startSec, clip.durSec);
+      if (clip.reqToken !== clipReqToken) return;
+      playLoadedSlice(clip.startSec, clip.durSec, clip.onEnded);
+    });
+    spriteAudio.addEventListener('seeked', () => {
+      if (activeClipBounds && activeClipBounds.waitingSeek) {
+        startClipPlayback(activeClipBounds);
+      }
+    });
+    spriteAudio.addEventListener('timeupdate', () => {
+      if (activeClipBounds && !activeClipBounds.waitingSeek && spriteAudio.currentTime >= activeClipBounds.endSec) {
+        finishActiveSlice();
+      }
     });
     return spriteAudio;
   }
 
-  function playLoadedSlice(startSec, durSec) {
-    if (!spriteAudio) return;
-    clearTimeout(spriteTimer);
-    spriteAudio.pause();
-    spriteAudio.currentTime = startSec;
-    spriteAudio.play().catch(() => {});
-    spriteTimer = setTimeout(() => {
-      spriteAudio.pause();
-    }, Math.round((durSec + 0.08) * 1000));
-  }
-
-  function playSpriteSlice(startSec, durSec) {
+  function unlockSpriteAudio() {
     const audio = ensureSpriteAudio();
-    if (audio.readyState >= 1) {
-      pendingSpriteClip = null;
-      playLoadedSlice(startSec, durSec);
-    } else {
-      pendingSpriteClip = { startSec, durSec };
-      audio.load();
+    if (spriteUnlocked) return;
+    spriteUnlocked = true;
+    try {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtor) {
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.0005;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      }
+    } catch {
+      // Ignorar si AudioContext no está disponible
+    }
+    if (audio.paused && !isSpritePlaying && !pendingSpriteClip) {
+      audio.muted = true;
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (!isSpritePlaying && !pendingSpriteClip) audio.pause();
+          audio.muted = false;
+        }).catch(() => {
+          audio.muted = false;
+        });
+      } else {
+        audio.muted = false;
+      }
     }
   }
 
+  function playLoadedSlice(startSec, durSec, onEnded = null) {
+    if (!spriteAudio) return;
+    clearTimeout(spriteTimer);
+    isSpritePlaying = true;
+    spriteAudio.muted = false;
+    const seekSec = Math.max(0, startSec - 0.08);
+    const endSec = startSec + durSec + 0.04;
+    const bounds = { seekSec, endSec, durSec, onEnded, waitingSeek: true };
+    activeClipBounds = bounds;
+
+    if (Math.abs(spriteAudio.currentTime - seekSec) < 0.015) {
+      startClipPlayback(bounds);
+      return;
+    }
+
+    spriteAudio.pause();
+    spriteAudio.currentTime = seekSec;
+    spriteTimer = setTimeout(() => {
+      if (activeClipBounds === bounds && bounds.waitingSeek) {
+        startClipPlayback(bounds);
+      }
+    }, 2000);
+  }
+
+  function playSpriteSlice(startSec, durSec, onEnded = null) {
+    const reqToken = ++clipReqToken;
+    const runWithReadySrc = () => {
+      if (reqToken !== clipReqToken) return;
+      const audio = ensureSpriteAudio();
+      if (spriteBlobUrl && audio.src !== spriteBlobUrl && !isSpritePlaying) {
+        pendingSpriteClip = { startSec, durSec, onEnded, reqToken };
+        audio.src = spriteBlobUrl;
+        audio.load();
+        return;
+      }
+      if (audio.readyState >= 1) {
+        pendingSpriteClip = null;
+        playLoadedSlice(startSec, durSec, onEnded);
+      } else {
+        pendingSpriteClip = { startSec, durSec, onEnded, reqToken };
+        audio.load();
+      }
+    };
+
+    if (!spriteBlobUrl && window.location.protocol.startsWith('http')) {
+      preloadSpriteBlob().then(runWithReadySrc);
+      return;
+    }
+    runWithReadySrc();
+  }
+
   function clearAutoSpeak() {
+    repeatSeqToken += 1;
+    clipReqToken += 1;
     clearTimeout(autoSpeakTimer);
+    clearTimeout(spriteTimer);
+    activeClipBounds = null;
     pendingSpriteClip = null;
+    isSpritePlaying = false;
     if (spriteAudio) {
-      clearTimeout(spriteTimer);
       spriteAudio.pause();
     }
     if ('speechSynthesis' in window) {
@@ -619,11 +824,11 @@
     window.speechSynthesis.onvoiceschanged = pickVoice;
   }
 
-  function speakCard(card) {
+  function speakCard(card, onEnded = null) {
     if (!card || !hasCardAudio(card)) return;
     const clip = window.AUDIO_MAP?.[card.id];
     if (Array.isArray(clip) && clip.length === 2) {
-      playSpriteSlice(clip[0], clip[1]);
+      playSpriteSlice(clip[0], clip[1], onEnded);
       return;
     }
     if (!enVoice || !('speechSynthesis' in window)) return;
@@ -632,25 +837,49 @@
     utter.voice = enVoice;
     utter.lang = enVoice.lang;
     utter.rate = 0.92;
+    if (typeof onEnded === 'function') {
+      utter.onend = () => onEnded();
+    }
     window.speechSynthesis.speak(utter);
   }
 
-  function speakCurrent() {
-    clearTimeout(autoSpeakTimer);
-    if (!currentCard || currentMode === 'match') return;
-    speakCard(currentCard);
+  function speakCardTimes(card, times = 1, gapMs = 450) {
+    if (!card || !hasCardAudio(card)) return;
+    const myToken = ++repeatSeqToken;
+    const playOnce = (remaining) => {
+      if (myToken !== repeatSeqToken) return;
+      speakCard(card, () => {
+        if (myToken !== repeatSeqToken || remaining <= 1) return;
+        autoSpeakTimer = setTimeout(() => {
+          playOnce(remaining - 1);
+        }, gapMs);
+      });
+    };
+    playOnce(times);
   }
 
-  function scheduleAutoSpeak(delayMs = 150, cardOverride = null) {
+  function speakCurrent() {
+    unlockSpriteAudio();
+    clearTimeout(autoSpeakTimer);
+    if (!currentCard || currentMode === 'match') return;
+    speakCardTimes(currentCard, 1);
+  }
+
+  function scheduleAutoSpeak(delayMs = 0, cardOverride = null, times = 1) {
     clearTimeout(autoSpeakTimer);
     if (!state.soundEnabled || !state.autoAudio) return;
     const targetCard = cardOverride || currentCard;
     if (!targetCard || !hasCardAudio(targetCard)) return;
-    autoSpeakTimer = setTimeout(() => {
+    const run = () => {
       if (!els.views.study.hidden && !els.lessonPanel.hidden) {
-        speakCard(targetCard);
+        speakCardTimes(targetCard, times);
       }
-    }, delayMs);
+    };
+    if (delayMs <= 0) {
+      run();
+    } else {
+      autoSpeakTimer = setTimeout(run, delayMs);
+    }
   }
 
   function getDeckCards(deckKey) {
@@ -735,6 +964,8 @@
       { id: 'author5', icon: '📝', title: 'Autor Propio', desc: 'Crea al menos 5 tarjetas en Mis Mazos.', unlocked: (state.customCards || []).length >= 5 },
       { id: 'score1000', icon: '🏅', title: 'Mil Puntos', desc: 'Alcanza 1,000 puntos totales.', unlocked: (state.score || 0) >= 1000 },
       { id: 'writer50', icon: '⌨️', title: 'Escritor Pro', desc: 'Acierta 50 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 50 },
+      { id: 'dictation15', icon: '🎧', title: 'Oído Fino', desc: 'Acierta 15 veces en modo Dictado.', unlocked: (state.dictationCorrectCount || 0) >= 15 },
+      { id: 'master100', icon: '💯', title: 'Centenario', desc: 'Domina 100 tarjetas oficiales en total.', unlocked: officialStats.mastered >= 100 },
       { id: 'master_a1', icon: '🇺🇸', title: 'Nivel A1 Completado', desc: `Domina las ${a1Stats.total} tarjetas de A1.`, unlocked: a1Stats.total > 0 && a1Stats.mastered >= a1Stats.total },
       { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total },
       { id: 'master_dev', icon: '💻', title: 'Maestro Dev', desc: `Domina las ${devStats.total} tarjetas de código.`, unlocked: devStats.total > 0 && devStats.mastered >= devStats.total },
@@ -774,6 +1005,7 @@
   }
 
   function renderRoadmap() {
+    clearAutoSpeak();
     els.roadmapPanel.hidden = false;
     els.lessonPanel.hidden = true;
     els.levelPills.forEach((pill) => {
@@ -832,12 +1064,7 @@
     const icon = document.createElement('div');
     icon.className = 'unit-icon';
     icon.setAttribute('aria-hidden', 'true');
-    const sceneName = unit.scene || CATEGORY_TO_SCENE[unit.categories?.[0]];
-    if (sceneName) {
-      renderSceneImg(icon, sceneName, unit.icon, 'unit-scene-img', 'has-scene');
-    } else {
-      renderVisualIcon(icon, unit.icon, unit.categories?.[0], 'unit-svg');
-    }
+    icon.textContent = unit.icon || '📚';
 
     const body = document.createElement('div');
     body.className = 'unit-body';
@@ -852,8 +1079,8 @@
     const status = document.createElement('span');
     status.className = 'unit-status';
     status.textContent = stats.due > 0
-      ? `${stats.practiced}/${stats.total} · ${stats.due} pendientes`
-      : `${stats.total}/${stats.total} · Al día ✓`;
+      ? `${stats.mastered}/${stats.total} · ${stats.due} pendientes`
+      : `${stats.mastered}/${stats.total} dominadas · Al día ✓`;
 
     top.appendChild(num);
     top.appendChild(status);
@@ -885,9 +1112,9 @@
   }
 
   function startSession(unit) {
-    activeUnit = unit; // null = repaso aleatorio, 'global' = desafío 320
+    activeUnit = unit; // null = repaso aleatorio, 'global' = desafío 400
     practiceAnyway = false;
-    ensureSpriteAudio().load();
+    unlockSpriteAudio();
     els.roadmapPanel.hidden = true;
     els.lessonPanel.hidden = false;
     if (unit === 'global') {
@@ -968,6 +1195,18 @@
       els.studyCard.hidden = true;
       els.studyEmpty.hidden = false;
       els.lessonCounter.textContent = `${sessionTotal} / ${sessionTotal}`;
+      const scopeStats = getDueStats(getSessionCards(), Date.now());
+      if (scopeStats.total === 0) {
+        els.emptyTitle.textContent = 'Sin tarjetas aún';
+        els.emptyDesc.textContent = 'Añade tarjetas en este nivel para empezar.';
+      } else if (scopeStats.mastered >= scopeStats.total) {
+        els.emptyTitle.textContent = '¡Unidad dominada!';
+        els.emptyDesc.textContent = `Dominaste ${scopeStats.mastered}/${scopeStats.total} tarjetas. ¡Excelente trabajo!`;
+      } else {
+        const rest = scopeStats.total - scopeStats.mastered;
+        els.emptyTitle.textContent = '¡Unidad al día!';
+        els.emptyDesc.textContent = `¡Hoy estás al día! Llevas ${scopeStats.mastered}/${scopeStats.total} dominadas; las ${rest} restantes volverán en su próximo repaso (mañana).`;
+      }
       if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
         celebratedThisSession = true;
         if (activeUnit === 'global' && sessionDone >= getOfficialCards().length && !state.globalChallengeDone) {
@@ -992,19 +1231,39 @@
     requeuedCurrent = false;
     hintUsedThisCard = false;
 
+    const isReverse = state.direction === 'en-es';
+    const isMatch = currentMode === 'match';
+    const isDictation = currentMode === 'dictation';
+
     const currentIndex = Math.min(sessionDone + 1, sessionTotal);
     els.lessonCounter.textContent = `${currentIndex} / ${sessionTotal}`;
     els.cardBadge.textContent = `${currentCard.level} · ${currentCard.category}`;
-    renderVisualIcon(els.cardEmoji, currentCard.emoji, currentCard.category, 'prompt-svg', currentCard.scene || '');
-    els.cardPrompt.textContent = currentCard.es;
+    els.cardEmoji.textContent = currentCard.emoji || '📝';
+    els.cardPrompt.textContent = isReverse ? currentCard.en : currentCard.es;
 
-    const isMatch = currentMode === 'match';
-    const isDictation = currentMode === 'dictation';
     els.promptArea.hidden = isMatch;
-    els.promptHintLabel.textContent = isDictation ? 'Escucha y escribe en inglés' : 'Traduce al inglés';
+    if (isDictation) {
+      els.promptHintLabel.textContent = isReverse
+        ? 'Escucha y traduce al español'
+        : 'Escucha y escribe en inglés';
+    } else {
+      els.promptHintLabel.textContent = isReverse
+        ? 'Traduce al español'
+        : 'Traduce al inglés';
+    }
     els.cardPrompt.hidden = isDictation;
     els.btnDictationPlay.hidden = !isDictation;
     els.btnSpeak.hidden = isMatch || !hasCardAudio(currentCard);
+
+    if (els.typeLabel) {
+      els.typeLabel.textContent = isReverse ? 'Tu respuesta en español:' : 'Tu respuesta en inglés:';
+    }
+    els.typeInput.placeholder = isReverse ? 'Ej: Hola, ¿cómo estás?' : 'Ej: Hello, how are you?';
+    if (els.matchLabel) {
+      els.matchLabel.textContent = isReverse
+        ? 'Toca una tarjeta en inglés y su pareja en español:'
+        : 'Toca una tarjeta en español y su pareja en inglés:';
+    }
 
     const errs = sessionErrors[currentCard.id] || 0;
     if (errs > 0 && !isMatch) {
@@ -1035,7 +1294,10 @@
       renderMatchMode(currentCard);
     } else {
       renderTypeMode();
-      if (isDictation) scheduleAutoSpeak(120);
+    }
+
+    if (!isMatch && (isDictation || isReverse)) {
+      scheduleAutoSpeak(0, currentCard, 1);
     }
 
     if (errs >= 3 && !isMatch) {
@@ -1045,6 +1307,26 @@
   }
 
   function buildChoiceOptions(card) {
+    const reverse = state.direction === 'en-es';
+    if (reverse) {
+      const targetNorm = normalizeSpanishText(card.es);
+      const unitPool = getSessionCards();
+      const deckPool = getDeckCards(activeUnit === 'global' || state.deck === 'custom' ? 'all' : state.deck);
+      const distractors = [];
+      const seen = new Set([targetNorm]);
+      for (const candidate of [...shuffle([...unitPool]), ...shuffle([...deckPool])]) {
+        if (distractors.length >= 3) break;
+        const norm = normalizeSpanishText(candidate.es);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        distractors.push(candidate.es);
+      }
+      return shuffle([
+        { text: card.es, correct: true },
+        ...distractors.slice(0, 3).map((d) => ({ text: d, correct: false }))
+      ]);
+    }
+
     let distractors = Array.isArray(card.distractors) ? [...card.distractors] : [];
     if (distractors.length < 3) {
       const pool = getDeckCards('all')
@@ -1097,16 +1379,19 @@
     finalizeAttempt(isCorrect);
   }
 
-  function buildBlockDecoys(card, targetWords) {
-    const targetLower = new Set(targetWords.map((w) => w.toLowerCase()));
+  function buildBlockDecoys(card, targetWords, reverse = false) {
+    const normWord = (w) => (reverse ? normalizeSpanishText(w) : w.toLowerCase());
+    const targetLower = new Set(targetWords.map(normWord));
     const needed = targetWords.length <= 2 ? 3 : 2;
     const pool = [];
     const deckCards = getDeckCards(activeUnit === 'global' || state.deck === 'custom' ? 'all' : state.deck);
     for (const c of deckCards) {
       if (c.id === card.id) continue;
-      const words = c.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+      const src = reverse ? c.es : c.en;
+      const words = src.replace(/[.,!?¡¿]/g, '').split(/\s+/).filter(Boolean);
       for (const w of words) {
-        if (!targetLower.has(w.toLowerCase()) && !pool.some((p) => p.toLowerCase() === w.toLowerCase())) {
+        const nw = normWord(w);
+        if (nw && !targetLower.has(nw) && !pool.some((p) => normWord(p) === nw)) {
           pool.push(w);
         }
       }
@@ -1121,8 +1406,10 @@
     els.btnBlocksCheck.disabled = false;
     els.btnBlocksClear.disabled = false;
 
-    const targetWords = card.en.replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
-    const decoys = buildBlockDecoys(card, targetWords);
+    const reverse = state.direction === 'en-es';
+    const targetText = reverse ? card.es : card.en;
+    const targetWords = targetText.replace(/[.,!?¡¿]/g, '').split(/\s+/).filter(Boolean);
+    const decoys = buildBlockDecoys(card, targetWords, reverse);
     const shuffled = shuffle([...targetWords, ...decoys]);
     shuffled.forEach((word) => {
       const chip = document.createElement('button');
@@ -1149,7 +1436,7 @@
     if (!chosen) return;
     els.btnBlocksCheck.disabled = true;
     els.btnBlocksClear.disabled = true;
-    finalizeAttempt(isAnswerCorrect(chosen, currentCard));
+    finalizeAttempt(isAnswerCorrect(chosen, currentCard, state.direction === 'en-es'));
   }
 
   function renderMatchMode(card) {
@@ -1246,12 +1533,13 @@
       }
     };
 
+    const reverseMatch = state.direction === 'en-es';
     leftItems.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'match-btn';
       btn.dataset.cardId = item.id;
-      btn.textContent = item.es;
+      btn.textContent = reverseMatch ? item.en : item.es;
       btn.addEventListener('click', () => {
         if (cardAnswered || btn.disabled) return;
         if (selectedLeft) selectedLeft.classList.remove('is-selected');
@@ -1267,7 +1555,7 @@
       btn.type = 'button';
       btn.className = 'match-btn';
       btn.dataset.cardId = item.id;
-      btn.textContent = item.en;
+      btn.textContent = reverseMatch ? item.es : item.en;
       btn.addEventListener('click', () => {
         if (cardAnswered || btn.disabled) return;
         if (selectedRight) selectedRight.classList.remove('is-selected');
@@ -1300,7 +1588,7 @@
     if (!val) return;
     els.typeInput.disabled = true;
     els.btnTypeCheck.disabled = true;
-    finalizeAttempt(isAnswerCorrect(val, currentCard));
+    finalizeAttempt(isAnswerCorrect(val, currentCard, state.direction === 'en-es'));
   }
 
   function updateSm2(cardId, isCorrect, quality = 'normal') {
@@ -1339,6 +1627,8 @@
 
   function finalizeAttempt(isCorrect) {
     cardAnswered = true;
+    const isReverse = state.direction === 'en-es';
+    const expectedText = isReverse ? currentCard.es : currentCard.en;
 
     if (isCorrect) {
       let earned = 0;
@@ -1356,6 +1646,9 @@
         if (isWrittenMode) {
           state.typeCorrectCount = (state.typeCorrectCount || 0) + 1;
         }
+        if (currentMode === 'dictation') {
+          state.dictationCorrectCount = (state.dictationCorrectCount || 0) + 1;
+        }
         const bonus = Math.min(20, state.streak * 2);
         earned = 10 + bonus;
         state.score += earned;
@@ -1365,13 +1658,13 @@
       els.feedbackBox.className = 'feedback-box is-success';
       els.feedbackTitle.textContent = earned > 0 ? `¡Correcto! +${earned} pts` : '¡Correcto! (práctica repetida)';
       els.feedbackDetail.textContent = currentMode === 'dictation'
-        ? `Respuesta: "${currentCard.en}" · ${currentCard.es}`
-        : `Respuesta: "${currentCard.en}"`;
+        ? `Inglés: "${currentCard.en}" · Español: ${currentCard.es}`
+        : `Respuesta: "${expectedText}"`;
       els.btnHint.hidden = true;
       els.btnReveal.hidden = true;
       els.btnRetry.hidden = currentMode === 'choice';
       playSfx('correct');
-      if (currentMode !== 'dictation') scheduleAutoSpeak(300);
+      scheduleAutoSpeak(260, null, 2);
     } else {
       updateSm2(currentCard.id, false);
       playSfx('wrong');
@@ -1386,12 +1679,13 @@
       if (currentMode !== 'choice' && errs < 3) {
         els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
         els.feedbackDetail.textContent = 'Pulsa "Repetir", pide una "Pista" o "Ver respuesta".';
+        if (currentMode === 'dictation') scheduleAutoSpeak(260, null, 1);
       } else {
         if (currentMode === 'dictation') els.cardPrompt.hidden = false;
         els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
-        els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
+        els.feedbackDetail.textContent = `Forma correcta: "${expectedText}"`;
         els.btnReveal.hidden = true;
-        if (currentMode !== 'dictation') scheduleAutoSpeak(320);
+        scheduleAutoSpeak(260, null, 2);
       }
 
       if (!requeuedCurrent) {
@@ -1422,6 +1716,7 @@
 
   function retryCurrentCard() {
     if (!currentCard || !cardAnswered) return;
+    clearAutoSpeak();
     if (requeuedCurrent) {
       const dupIdx = sessionQueue.indexOf(currentCard);
       if (dupIdx !== -1) sessionQueue.splice(dupIdx, 1);
@@ -1440,7 +1735,9 @@
     } else if (currentMode === 'type' || currentMode === 'dictation') {
       if (currentMode === 'dictation') els.cardPrompt.hidden = true;
       renderTypeMode();
-      if (currentMode === 'dictation') scheduleAutoSpeak(120);
+    }
+    if (currentMode === 'dictation' || (state.direction === 'en-es' && currentMode !== 'match')) {
+      scheduleAutoSpeak(0, currentCard, 1);
     }
     updateKbdLegend();
   }
@@ -1453,6 +1750,7 @@
     }
     cardAnswered = true;
     if (currentMode === 'dictation') els.cardPrompt.hidden = false;
+    const expectedText = state.direction === 'en-es' ? currentCard.es : currentCard.en;
 
     if (currentMode === 'choice') {
       Array.from(els.choiceGrid.querySelectorAll('.choice-btn')).forEach((b) => {
@@ -1475,7 +1773,7 @@
 
     els.feedbackBox.className = 'feedback-box is-error';
     els.feedbackTitle.textContent = 'Respuesta revelada';
-    els.feedbackDetail.textContent = `Forma correcta: "${currentCard.en}"`;
+    els.feedbackDetail.textContent = `Forma correcta: "${expectedText}"`;
     els.feedbackBox.hidden = false;
 
     showTutorBox(currentCard, true);
@@ -1483,7 +1781,7 @@
     els.btnReveal.hidden = true;
     els.btnRetry.hidden = true;
     els.btnNext.hidden = false;
-    scheduleAutoSpeak(150);
+    scheduleAutoSpeak(150, null, 2);
 
     saveState();
     updateHudAndProgress();
@@ -1492,15 +1790,21 @@
   }
 
   function showTutorBox(card, includeExample = false) {
-    const words = card.en.split(/\s+/).filter(Boolean);
+    const isReverse = state.direction === 'en-es';
+    const targetPhrase = isReverse ? card.es : card.en;
+    const words = targetPhrase.split(/\s+/).filter(Boolean);
     const firstWord = words[0] || '';
     const firstLetters = firstWord.slice(0, Math.min(2, firstWord.length));
 
     els.tutorTitle.textContent = includeExample ? 'Ayuda y explicación' : 'Pista y consejo';
     const baseHint = card.hint || 'Presta atención al orden sujeto + verbo en inglés.';
-    els.tutorWhy.textContent = currentMode === 'dictation'
-      ? `Significado: "${card.es}" · Consejo: ${baseHint}`
-      : `Consejo: ${baseHint}`;
+    if (currentMode === 'dictation') {
+      els.tutorWhy.textContent = isReverse
+        ? `Inglés: "${card.en}" · Consejo: ${baseHint}`
+        : `Significado: "${card.es}" · Consejo: ${baseHint}`;
+    } else {
+      els.tutorWhy.textContent = `Consejo: ${baseHint}`;
+    }
     els.tutorSuggestion.textContent = `Sugerencia: Empieza con "${firstLetters}..." (${words.length} ${words.length === 1 ? 'palabra' : 'palabras'}).`;
     if (includeExample) {
       els.tutorExample.textContent = card.example ? `Ejemplo: ${card.example}` : `Ejemplo: ${card.en} — ${card.es}`;
@@ -1589,10 +1893,11 @@
   function downloadAchievementPng(achievement = null) {
     if (Object.keys(state.progress).length < MIN_PNG_CARDS) return;
     const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 630;
+    canvas.width = 2400;
+    canvas.height = 1260;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    ctx.scale(2, 2);
 
     const grad = ctx.createLinearGradient(0, 0, 1200, 630);
     grad.addColorStop(0, '#0b1120');
@@ -2050,6 +2355,7 @@
         applyTheme();
         applySfxUI();
         applyAutoAudioUI();
+        applyDirectionUI();
         renderCustomList();
         renderRoadmap();
         showInlineMsg(els.backupMsg, 'Respaldo importado correctamente.');
@@ -2133,6 +2439,8 @@
     applyTheme();
     applySfxUI();
     applyAutoAudioUI();
+    applyDirectionUI();
+    document.addEventListener('pointerdown', unlockSpriteAudio, { once: true, passive: true });
 
     els.btnHome.addEventListener('click', () => switchView('study'));
     els.hudAchievementsBtn.addEventListener('click', () => switchView('achievements'));
@@ -2177,10 +2485,13 @@
 
     els.modePills.forEach((pill) => {
       pill.addEventListener('click', () => {
+        unlockSpriteAudio();
         state.mode = pill.dataset.mode;
         saveState();
         if (currentCard && !cardAnswered) {
           sessionQueue.unshift(currentCard);
+          renderNextCard();
+        } else if (cardAnswered && !els.lessonPanel.hidden) {
           renderNextCard();
         } else {
           updateModePillsUI();
@@ -2194,6 +2505,7 @@
       renderNextCard();
     });
 
+    els.btnDirection.addEventListener('click', toggleDirection);
     els.btnAutoAudio.addEventListener('click', toggleAutoAudio);
     els.btnSpeak.addEventListener('click', speakCurrent);
     els.btnDictationPlay.addEventListener('click', speakCurrent);
@@ -2249,6 +2561,7 @@
         state.streak = 0;
         state.bestStreak = 0;
         state.typeCorrectCount = 0;
+        state.dictationCorrectCount = 0;
         state.globalChallengeDone = false;
         state.progress = {};
         sessionErrors = {};
@@ -2262,6 +2575,7 @@
     document.addEventListener('keydown', handleGlobalKey);
 
     initSpeech();
+    preloadSpriteBlob();
     registerServiceWorker();
     initPwaInstall();
     renderRoadmap();

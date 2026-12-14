@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="DayOne — Plataforma ligera para aprender inglés americano A1–A2 e inglés de programación con repetición espaciada y audio offline.">
   <meta name="theme-color" content="#0f172a">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none';">
   <title>DayOne — Inglés A1–A2 &amp; Dev</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -41,7 +41,7 @@
         </div>
         <button id="hud-achievements-btn" class="hud-pill hud-pill-btn" type="button" title="Mini-logros y tarjeta compartible">
           <span aria-hidden="true">🏆</span>
-          <span id="hud-achievements">0/12</span>
+          <span id="hud-achievements">0/14</span>
         </button>
         <button id="sfx-toggle" class="icon-btn" type="button" aria-label="Activar o silenciar efectos de sonido" title="Sonidos">
           <span id="sfx-icon" aria-hidden="true">🔔</span>
@@ -78,8 +78,8 @@
             <button id="btn-random-mix" class="btn btn-secondary btn-sm" type="button" title="Mezclar tarjetas pendientes de este nivel">
               <span aria-hidden="true">🎲</span> Repaso aleatorio
             </button>
-            <button id="btn-global-challenge" class="btn btn-secondary btn-sm btn-challenge" type="button" title="Mezclar las 320 tarjetas oficiales (A1 + A2 + Dev)">
-              <span aria-hidden="true">🔥</span> Desafío Global (320)
+            <button id="btn-global-challenge" class="btn btn-secondary btn-sm btn-challenge" type="button" title="Mezclar las 400 tarjetas oficiales (A1 + A2 + Dev)">
+              <span aria-hidden="true">🔥</span> Desafío Global (400)
             </button>
           </div>
         </div>
@@ -110,9 +110,7 @@
 
         <!-- Estado vacío / Unidad completada -->
         <div id="study-empty" class="card empty-state" hidden>
-          <div class="empty-scene" aria-hidden="true">
-            <img src="./assets/scenes/celebration.svg" alt="" class="scene-img-lg" decoding="async">
-          </div>
+          <div class="empty-emoji" aria-hidden="true">🎉</div>
           <h3 id="empty-title">¡Unidad al día!</h3>
           <p id="empty-desc">No tienes tarjetas pendientes en esta unidad por ahora.</p>
           <div class="empty-actions">
@@ -124,7 +122,17 @@
         <!-- Tarjeta de ejercicio -->
         <article id="study-card" class="card exercise-card" aria-live="polite">
           <div class="card-top">
-            <span id="card-badge" class="badge">A1 · Saludos</span>
+            <div class="card-meta-row">
+              <span id="card-badge" class="badge">A1 · Saludos</span>
+              <div class="card-top-right">
+                <span id="card-attempts" class="attempts-badge" hidden>Errores: 0</span>
+                <button id="btn-direction" class="btn-chip-toggle" type="button" aria-pressed="false" title="Invertir idioma (Español ↔ Inglés)">⇄ ES→EN</button>
+                <button id="btn-auto-audio" class="btn-chip-toggle is-active" type="button" aria-pressed="true" title="Reproducir audio automáticamente">Auto 🔊</button>
+                <button id="btn-speak" class="icon-btn icon-btn-sm" type="button" aria-label="Escuchar pronunciación (tecla R)" title="Escuchar (R)" hidden>
+                  <span aria-hidden="true">🔊</span>
+                </button>
+              </div>
+            </div>
 
             <div class="mode-pills" role="group" aria-label="Modo de respuesta">
               <button class="mode-pill is-active" type="button" data-mode="choice">Opciones</button>
@@ -133,14 +141,6 @@
               <button class="mode-pill" type="button" data-mode="dictation">Dictado</button>
               <button class="mode-pill" type="button" data-mode="match">Emparejar</button>
               <button class="mode-pill" type="button" data-mode="auto" title="Alterna modos automáticamente">Auto</button>
-            </div>
-
-            <div class="card-top-right">
-              <span id="card-attempts" class="attempts-badge" hidden>Errores: 0</span>
-              <button id="btn-auto-audio" class="btn-chip-toggle is-active" type="button" aria-pressed="true" title="Reproducir audio automáticamente">Auto 🔊</button>
-              <button id="btn-speak" class="icon-btn icon-btn-sm" type="button" aria-label="Escuchar pronunciación (tecla R)" title="Escuchar (R)" hidden>
-                <span aria-hidden="true">🔊</span>
-              </button>
             </div>
           </div>
 
@@ -170,7 +170,7 @@
 
           <!-- Modo 3: Escritura libre -->
           <form id="mode-type" class="exercise-area" hidden>
-            <label for="type-input" class="type-label">Tu respuesta en inglés:</label>
+            <label id="type-label" for="type-input" class="type-label">Tu respuesta en inglés:</label>
             <div class="type-row">
               <input id="type-input" class="text-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej: Hello, how are you?">
               <button id="btn-type-check" class="btn btn-primary" type="submit">Comprobar</button>
@@ -179,7 +179,7 @@
 
           <!-- Modo 4: Emparejar tarjetas -->
           <div id="mode-match" class="exercise-area" hidden>
-            <p class="type-label">Toca una tarjeta en español y su pareja en inglés:</p>
+            <p id="match-label" class="type-label">Toca una tarjeta en español y su pareja en inglés:</p>
             <div id="match-grid" class="match-grid" role="group" aria-label="Emparejar tarjetas"></div>
           </div>
 
@@ -330,14 +330,14 @@
       <div class="grid-two">
         <article class="card form-card">
           <h3>1. Ruta y 5 modos (Active Recall)</h3>
-          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual o acepta el <strong>Desafío Global (320)</strong> con todos los mazos oficiales.</p>
+          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual o acepta el <strong>Desafío Global (400)</strong>. Usa <strong>⇄ ES→EN / EN→ES</strong> para practicar en ambos sentidos.</p>
           <ul class="guide-list">
             <li><strong>Opciones:</strong> elige entre 4 respuestas (teclas <kbd>1</kbd>–<kbd>4</kbd>).</li>
             <li><strong>Bloques:</strong> ordena las palabras de la frase.</li>
-            <li><strong>Escribir:</strong> escribe tú mismo la traducción (acepta contracciones como <code>don't</code> / <code>do not</code>).</li>
-            <li><strong>Dictado:</strong> escucha la frase en inglés sin ver el texto y escríbela para entrenar el oído.</li>
+            <li><strong>Escribir:</strong> escribe la traducción (tolera contracciones en inglés y tildes en español).</li>
+            <li><strong>Dictado:</strong> escucha la frase en inglés sin ver texto y escríbela (en inglés o traducida al español con <strong>EN→ES</strong>).</li>
             <li><strong>Emparejar:</strong> une pares español ↔ inglés en dos columnas.</li>
-            <li><strong>Auto:</strong> rota los cinco modos automáticamente durante la sesión.</li>
+            <li><strong>Auto:</strong> rota los cinco modos y repite el audio 2 veces al responder.</li>
           </ul>
         </article>
 
@@ -380,7 +380,7 @@
         <div class="share-controls">
           <div class="share-name-field">
             <label for="learner-name-input" class="share-name-label">Tu nombre o apodo (opcional)</label>
-            <input id="learner-name-input" class="text-input share-name-input" type="text" maxlength="36" placeholder="Ej: Carlos M.">
+            <input id="learner-name-input" class="text-input share-name-input" type="text" maxlength="36" placeholder="Ej: Josh, Ray, etc.">
           </div>
           <button id="btn-share-summary-png" class="btn btn-primary" type="button" disabled>🔒 Practica 15 tarjetas (0/15)</button>
         </div>

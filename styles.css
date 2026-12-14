@@ -593,6 +593,12 @@ select,
 
 .card-top {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.card-meta-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -601,13 +607,14 @@ select,
 
 .card-top-right {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
 
 .badge {
   display: inline-block;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -617,8 +624,9 @@ select,
 }
 
 .mode-pills {
-  display: inline-flex;
-  flex-wrap: wrap;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -628,14 +636,15 @@ select,
 
 .mode-pill {
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px 8px;
   border: 0;
   border-radius: 10px;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -694,13 +703,13 @@ select,
 }
 
 .prompt-emoji {
-  font-size: 3.2rem;
+  font-size: 3.4rem;
   line-height: 1.1;
   margin-bottom: var(--space-2);
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 64px;
+  min-height: 68px;
 }
 
 .prompt-svg {
@@ -1071,16 +1080,10 @@ kbd {
   padding: var(--space-6) var(--space-4);
 }
 
-.empty-scene {
-  width: 170px;
-  height: 124px;
-  margin: 0 auto var(--space-3);
-  padding: 10px;
-  border-radius: var(--radius-md);
-  background: #f1f5f9;
-  border: 1px solid var(--border);
-  display: grid;
-  place-items: center;
+.empty-emoji {
+  font-size: 3.4rem;
+  line-height: 1;
+  margin-bottom: var(--space-3);
 }
 
 .scene-img-lg {
@@ -1446,11 +1449,16 @@ kbd {
   }
 
   .mode-pills {
+    display: flex;
+    flex-wrap: nowrap;
     border-radius: 999px;
   }
 
   .mode-pill {
+    flex: 1 1 0;
     min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.86rem;
     border-radius: 999px;
   }
 

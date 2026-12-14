@@ -72,6 +72,48 @@ def probe_duration(path):
         return wf.getnframes() / float(wf.getframerate())
 
 
+def load_existing_map():
+    if not (os.path.exists(OUT_AUDIO) and os.path.exists(OUT_MAP)):
+        return {}
+    raw = subprocess.check_output(
+        ["node", "-e", f"global.window={{}};require({json.dumps(OUT_MAP)});console.log(JSON.stringify(window.AUDIO_MAP||{{}}));"],
+        text=True,
+    )
+    return json.loads(raw)
+
+
+def extract_existing_wavs(existing_map, tmp_dir):
+    if not existing_map or not os.path.exists(OUT_AUDIO):
+        return set()
+    sprite_wav = os.path.join(tmp_dir, "_existing_sprite.wav")
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", OUT_AUDIO, "-ar", "24000", "-ac", "1", sprite_wav],
+        check=True,
+    )
+    extracted = set()
+    with wave.open(sprite_wav, "rb") as src:
+        params = src.getparams()
+        rate = float(src.getframerate())
+        total_frames = src.getnframes()
+        for cid, span in existing_map.items():
+            if not (isinstance(span, list) and len(span) == 2):
+                continue
+            start_frame = max(0, int(round(span[0] * rate)))
+            n_frames = max(1, int(round(span[1] * rate)))
+            if start_frame + n_frames > total_frames:
+                n_frames = max(0, total_frames - start_frame)
+            if n_frames == 0:
+                continue
+            src.setpos(start_frame)
+            frames = src.readframes(n_frames)
+            out_wav = os.path.join(tmp_dir, f"{cid}.wav")
+            with wave.open(out_wav, "wb") as dst:
+                dst.setparams(params)
+                dst.writeframes(frames)
+            extracted.add(cid)
+    return extracted
+
+
 async def main():
     cards = load_cards()
     os.makedirs(os.path.dirname(OUT_AUDIO), exist_ok=True)
@@ -79,16 +121,25 @@ async def main():
     tmp_dir = CACHE_DIR
     connector = aiohttp.TCPConnector(family=socket.AF_INET, limit=4)
     try:
+        existing_map = load_existing_map()
+        reused_wavs = extract_existing_wavs(existing_map, tmp_dir)
+
         sem = asyncio.Semaphore(2)
         tasks = []
         mp3_paths = {}
+        new_cards = 0
         for c in cards:
-            p = os.path.join(tmp_dir, f"{c['id']}.mp3")
-            mp3_paths[c["id"]] = p
+            cid = c["id"]
+            if cid in reused_wavs and os.path.exists(os.path.join(tmp_dir, f"{cid}.wav")):
+                continue
+            p = os.path.join(tmp_dir, f"{cid}.mp3")
+            mp3_paths[cid] = p
             tasks.append(synth_one(sem, connector, c, p))
+            new_cards += 1
 
-        print(f"Sintetizando {len(cards)} frases con {VOICE} (IPv4)...")
-        await asyncio.gather(*tasks)
+        print(f"Reutilizando {len(reused_wavs)} clips previos; sintetizando {new_cards} frases nuevas con {VOICE} (IPv4)...")
+        if tasks:
+            await asyncio.gather(*tasks)
 
         pad_wav = os.path.join(tmp_dir, "pad.wav")
         subprocess.run(
@@ -108,7 +159,7 @@ async def main():
             check=True,
         )
 
-        # Normalizar cada clip a WAV 24kHz mono para concatenación exacta sin desfase
+        # Normalizar cada clip nuevo a WAV 24kHz mono y concatenar todo en orden exacto
         concat_list = os.path.join(tmp_dir, "concat.txt")
         audio_map = {}
         cursor = 0.0
@@ -116,22 +167,23 @@ async def main():
             for c in cards:
                 cid = c["id"]
                 wav = os.path.join(tmp_dir, f"{cid}.wav")
-                subprocess.run(
-                    [
-                        "ffmpeg",
-                        "-y",
-                        "-v",
-                        "error",
-                        "-i",
-                        mp3_paths[cid],
-                        "-ar",
-                        "24000",
-                        "-ac",
-                        "1",
-                        wav,
-                    ],
-                    check=True,
-                )
+                if cid in mp3_paths:
+                    subprocess.run(
+                        [
+                            "ffmpeg",
+                            "-y",
+                            "-v",
+                            "error",
+                            "-i",
+                            mp3_paths[cid],
+                            "-ar",
+                            "24000",
+                            "-ac",
+                            "1",
+                            wav,
+                        ],
+                        check=True,
+                    )
                 dur = probe_duration(wav)
                 audio_map[cid] = [round(cursor, 3), round(dur, 3)]
                 cf.write(f"file '{wav}'\n")
