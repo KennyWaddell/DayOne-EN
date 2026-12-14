@@ -298,40 +298,45 @@
     if (state.soundEnabled) playSfx('correct');
   }
 
-  function playSfx(kind) {
+  async function playSfx(kind) {
     if (!state.soundEnabled) return;
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return;
     try {
       if (!audioCtx) audioCtx = new AudioCtor();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
 
       const now = audioCtx.currentTime;
-      const playTone = (freq, startOffset, duration, type = 'sine', peak = 0.12) => {
+      const playTone = (freq, startOffset, duration, type = 'triangle', peak = 0.5) => {
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
+        const t0 = now + startOffset;
+        const sustainEnd = t0 + Math.max(0.03, duration * 0.65);
         osc.type = type;
-        osc.frequency.setValueAtTime(freq, now + startOffset);
-        gain.gain.setValueAtTime(0.0001, now + startOffset);
-        gain.gain.exponentialRampToValueAtTime(peak, now + startOffset + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+        gain.gain.linearRampToValueAtTime(peak * 0.85, sustainEnd);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start(now + startOffset);
-        osc.stop(now + startOffset + duration + 0.02);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
       };
 
       if (kind === 'correct') {
-        playTone(523.25, 0, 0.14, 'triangle', 0.38);
-        playTone(659.25, 0.1, 0.2, 'sine', 0.42);
+        playTone(587.33, 0, 0.15, 'triangle', 0.5);
+        playTone(880, 0.11, 0.24, 'triangle', 0.55);
       } else if (kind === 'wrong') {
-        playTone(220, 0, 0.14, 'triangle', 0.35);
-        playTone(164.81, 0.11, 0.22, 'triangle', 0.38);
+        playTone(329.63, 0, 0.16, 'triangle', 0.48);
+        playTone(261.63, 0.12, 0.24, 'triangle', 0.5);
       } else if (kind === 'complete') {
-        playTone(523.25, 0, 0.16, 'triangle', 0.38);
-        playTone(659.25, 0.11, 0.16, 'triangle', 0.38);
-        playTone(783.99, 0.22, 0.18, 'triangle', 0.4);
-        playTone(1046.5, 0.34, 0.38, 'sine', 0.45);
+        playTone(523.25, 0, 0.16, 'triangle', 0.5);
+        playTone(659.25, 0.12, 0.16, 'triangle', 0.5);
+        playTone(783.99, 0.24, 0.18, 'triangle', 0.52);
+        playTone(1046.5, 0.36, 0.4, 'triangle', 0.58);
       }
     } catch {
       // Ignorar si Web Audio está bloqueado
