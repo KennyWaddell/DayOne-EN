@@ -25,6 +25,7 @@
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #10b981;
+  --accent-text: #34d399;
   --accent-hover: #059669;
   --accent-shadow: #047857;
   --accent-ink: #042f2e;
@@ -41,7 +42,6 @@
   --danger-hover: #b91c1c;
   --danger-shadow: #991b1b;
   --warn: #f59e0b;
-  --chip-active-color: #34d399;
   --focus: #38bdf8;
 }
 
@@ -54,6 +54,7 @@
   --text: #0f172a;
   --text-muted: #475569;
   --accent: #10b981;
+  --accent-text: #047857;
   --accent-hover: #059669;
   --accent-shadow: #047857;
   --accent-ink: #042f2e;
@@ -70,7 +71,6 @@
   --danger-hover: #b91c1c;
   --danger-shadow: #991b1b;
   --warn: #d97706;
-  --chip-active-color: #047857;
   --focus: #0284c7;
 }
 
@@ -227,6 +227,7 @@ body {
 }
 
 .hud-pill-btn {
+  min-height: 44px;
   color: var(--text);
   font-family: inherit;
   cursor: pointer;
@@ -349,11 +350,34 @@ body {
 }
 
 #btn-random-mix,
+#btn-hard-review,
 #btn-global-challenge {
   width: 100%;
   min-height: 44px;
   border-radius: 999px;
   font-size: 0.82rem;
+}
+
+.btn-hard {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: var(--text);
+}
+
+.btn-hard:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+.btn-hard:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-known {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.btn-known:hover {
+  border-color: var(--accent);
 }
 
 .btn-challenge {
@@ -454,6 +478,7 @@ body {
   place-items: center;
   font-size: 1.8rem;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .unit-icon.has-scene {
@@ -489,7 +514,7 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--accent);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 
@@ -497,7 +522,7 @@ body {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-muted);
-  white-space: nowrap;
+  text-align: right;
 }
 
 .unit-title {
@@ -672,7 +697,7 @@ select,
 
 .btn-chip-toggle.is-active {
   border-color: rgba(16, 185, 129, 0.5);
-  color: var(--chip-active-color);
+  color: var(--accent-text);
   background: rgba(16, 185, 129, 0.12);
 }
 
@@ -823,7 +848,7 @@ select,
 }
 
 .word-chip {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
@@ -1043,6 +1068,18 @@ select,
   font-size: 0.92rem;
 }
 
+.toast-banner {
+  margin: 0 0 var(--space-3);
+  padding: 10px var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .card-footer-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1054,10 +1091,11 @@ select,
 }
 
 .footer-btns {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-2);
-  margin-left: auto;
 }
 
 .kbd-legend {
@@ -1080,7 +1118,10 @@ kbd {
   padding: var(--space-6) var(--space-4);
 }
 
-.empty-emoji {
+.empty-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   font-size: 3.4rem;
   line-height: 1;
   margin-bottom: var(--space-3);
@@ -1094,14 +1135,53 @@ kbd {
 }
 
 .prompt-scene-wrap {
-  width: 140px;
-  height: 104px;
+  width: clamp(118px, 34vw, 152px);
+  height: clamp(86px, 24vw, 108px);
   padding: 8px;
+  margin: 0 auto;
   border-radius: var(--radius-md);
-  background: #f1f5f9;
+  background: #e2e8f0;
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
+  overflow: hidden;
+}
+
+[data-theme="light"] .prompt-scene-wrap {
+  background: var(--surface-alt);
+}
+
+.empty-scene-wrap {
+  width: clamp(132px, 38vw, 168px);
+  height: clamp(96px, 27vw, 118px);
+}
+
+.guide-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.guide-card-head h3 {
+  margin: 0;
+}
+
+.guide-scene-wrap {
+  width: 68px;
+  height: 52px;
+  padding: 5px;
+  border-radius: var(--radius-md);
+  background: #e2e8f0;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+[data-theme="light"] .guide-scene-wrap {
+  background: var(--surface-alt);
 }
 
 .empty-actions {
@@ -1247,7 +1327,7 @@ kbd {
 }
 
 .site-footer a {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   text-decoration: none;
 }
@@ -1417,6 +1497,7 @@ kbd {
 
   .level-pill,
   #btn-random-mix,
+  #btn-hard-review,
   #btn-global-challenge {
     width: auto;
     min-height: 42px;
@@ -1441,6 +1522,15 @@ kbd {
 
   .icon-btn-sm {
     min-width: 38px;
+  }
+
+  .hud-pill-btn {
+    min-height: 38px;
+  }
+
+  .footer-btns {
+    width: auto;
+    margin-left: auto;
   }
 
   .btn-sm {

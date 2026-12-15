@@ -15,6 +15,11 @@
   <script src="data/a2.js" defer></script>
   <script src="data/dev.js" defer></script>
   <script src="data/audio_map.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/share.js" defer></script>
+  <script src="js/custom.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -78,8 +83,11 @@
             <button id="btn-random-mix" class="btn btn-secondary btn-sm" type="button" title="Mezclar tarjetas pendientes de este nivel">
               <span aria-hidden="true">🎲</span> Repaso aleatorio
             </button>
-            <button id="btn-global-challenge" class="btn btn-secondary btn-sm btn-challenge" type="button" title="Mezclar las 400 tarjetas oficiales (A1 + A2 + Dev)">
-              <span aria-hidden="true">🔥</span> Desafío Global (400)
+            <button id="btn-hard-review" class="btn btn-secondary btn-sm btn-hard" type="button" title="Repasar tarjetas donde tuviste errores o baja facilidad" disabled>
+              <span aria-hidden="true">🎯</span> Difíciles (0)
+            </button>
+            <button id="btn-global-challenge" class="btn btn-secondary btn-sm btn-challenge" type="button" title="Mezclar todas las tarjetas oficiales (A1 + A2 + Dev)">
+              <span aria-hidden="true">🔥</span> Desafío Global (410)
             </button>
           </div>
         </div>
@@ -108,9 +116,11 @@
           </div>
         </div>
 
+        <p id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></p>
+
         <!-- Estado vacío / Unidad completada -->
         <div id="study-empty" class="card empty-state" hidden>
-          <div class="empty-emoji" aria-hidden="true">🎉</div>
+          <div id="empty-visual" class="empty-visual" aria-hidden="true">🎉</div>
           <h3 id="empty-title">¡Unidad al día!</h3>
           <p id="empty-desc">No tienes tarjetas pendientes en esta unidad por ahora.</p>
           <div class="empty-actions">
@@ -204,6 +214,7 @@
             <span id="kbd-legend" class="kbd-legend">Atajos: 1–4 elegir · Enter continuar</span>
             <div class="footer-btns">
               <button id="btn-hint" class="btn btn-secondary btn-sm" type="button">💡 Pista</button>
+              <button id="btn-known" class="btn btn-secondary btn-sm btn-known" type="button" title="Marcar como dominada (31 días)">✅ Ya me la sé</button>
               <button id="btn-reveal" class="btn btn-secondary btn-sm" type="button">👁️ Ver respuesta</button>
               <button id="btn-retry" class="btn btn-secondary" type="button" hidden>↻ Repetir</button>
               <button id="btn-next" class="btn btn-primary" type="button" hidden>Siguiente →</button>
@@ -329,8 +340,13 @@
 
       <div class="grid-two">
         <article class="card form-card">
-          <h3>1. Ruta y 5 modos (Active Recall)</h3>
-          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual o acepta el <strong>Desafío Global (400)</strong>. Usa <strong>⇄ ES→EN / EN→ES</strong> para practicar en ambos sentidos.</p>
+          <div class="guide-card-head">
+            <div class="guide-scene-wrap" aria-hidden="true">
+              <img src="./assets/scenes/hello.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
+            </div>
+            <h3>1. Ruta y 5 modos (Active Recall)</h3>
+          </div>
+          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual, repasa tus <strong>🎯 Difíciles</strong> o acepta el <strong>Desafío Global (410)</strong>. Usa <strong>⇄ ES→EN / EN→ES</strong> para practicar en ambos sentidos y <strong>✅ Ya me la sé</strong> si ya dominas una tarjeta.</p>
           <ul class="guide-list">
             <li><strong>Opciones:</strong> elige entre 4 respuestas (teclas <kbd>1</kbd>–<kbd>4</kbd>).</li>
             <li><strong>Bloques:</strong> ordena las palabras de la frase.</li>
@@ -342,7 +358,12 @@
         </article>
 
         <article class="card form-card">
-          <h3>2. Repetición Espaciada (SM-2)</h3>
+          <div class="guide-card-head">
+            <div class="guide-scene-wrap" aria-hidden="true">
+              <img src="./assets/scenes/calendar.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
+            </div>
+            <h3>2. Repetición Espaciada (SM-2)</h3>
+          </div>
           <p class="field-help">Cada frase es una tarjeta de memoria (<em>flashcard</em>) con su propio intervalo:</p>
           <ul class="guide-list">
             <li><strong>1.º acierto:</strong> vuelve en <strong>1 día</strong>.</li>
@@ -353,14 +374,24 @@
         </article>
 
         <article class="card form-card">
-          <h3>3. Uso offline e instalación (PWA)</h3>
+          <div class="guide-card-head">
+            <div class="guide-scene-wrap" aria-hidden="true">
+              <img src="./assets/scenes/phone.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
+            </div>
+            <h3>3. Uso offline e instalación (PWA)</h3>
+          </div>
           <p class="field-help">Todo tu progreso se guarda en el navegador sin cuentas. Si usas otro navegador o equipo, exporta tu <code>.json</code> en <strong>Respaldo</strong>.</p>
           <p class="field-help" id="pwa-status-text">Cuando visites DayOne desde web (GitHub Pages o Netlify), podrás instalarla como app y usarla sin internet.</p>
           <button id="btn-install-pwa" class="btn btn-primary" type="button" hidden>📲 Instalar DayOne como App</button>
         </article>
 
         <article class="card form-card">
-          <h3>4. Consejos rápidos</h3>
+          <div class="guide-card-head">
+            <div class="guide-scene-wrap" aria-hidden="true">
+              <img src="./assets/scenes/study.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
+            </div>
+            <h3>4. Consejos rápidos</h3>
+          </div>
           <ul class="guide-list">
             <li>Estudia <strong>10–15 minutos al día</strong> mejor que 2 horas seguidas un domingo.</li>
             <li>Cambia al modo <strong>Escribir</strong> en cuanto te sientas cómodo con una unidad.</li>
