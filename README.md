@@ -24,7 +24,7 @@ Y abre `http://localhost:8080/`.
 
 ## Guía rápida de estudio
 
-- **Ruta ordenada, Repaso aleatorio, Difíciles y Desafío Global:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo), pulsa **🎲 Repaso aleatorio** en el nivel activo, enfócate en **🎯 Difíciles** con tus tarjetas falladas o acepta **🔥 Desafío Global (410)** para mezclar todas las tarjetas oficiales (A1 + A2 + Dev). Además puedes alternar la dirección con **⇄ ES→EN / EN→ES**.
+- **Ruta ordenada, Repaso aleatorio, Difíciles y Desafío Global:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo), pulsa **🎲 Repaso aleatorio** en el nivel activo, enfócate en **🎯 Difíciles** con tus tarjetas falladas o acepta **🔥 Desafío Global (410)** para mezclar todas las tarjetas oficiales (A1 + A2 + Dev). Además puedes alternar la dirección con **⇄ ES→EN / EN→ES / Mix**.
 - **410 tarjetas de memoria (*flashcards*):**
   - **Nivel A1 (190 tarjetas en 9 unidades):** Saludos y cortesía (incluidos modales clásicos), Presentación, Verbo To Be y negación, Preguntas y tiempo, Comida/familia/objetos, Rutina/lugares/clima, Alfabeto/números (1–100)/colores, Días/meses/estaciones/verbos base (`to have`, `to do`), y Animales/cuerpo/cocina.
   - **Nivel A2 (100 tarjetas en 6 unidades):** Pasado simple, Planes y futuro, Comparativos/superlativos/cuantificadores, Modales y presente perfecto, Vida diaria/direcciones/salud, y Adverbios de frecuencia/obligaciones/hogar.
@@ -38,7 +38,7 @@ Y abre `http://localhost:8080/`.
   - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🔊** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder.
 - **Repetición Espaciada (SM-2 mejorado):** cada acierto alarga el repaso (1 día → 3 días → multiplicador dinámico hasta un tope de **31 días**), premiando la escritura directa sin pistas y suavizando los olvidos en tarjetas maduras. Si fallas, la tarjeta vuelve 2 turnos después.
 - **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **✅ Ya me la sé** si ya dominas la frase (pasa directo a 31 días), **↻ Repetir** tras responder, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
-- **Mini-Logros y tarjetas PNG en HD:** desbloquea **14 logros** (incluidos *Oído Fino*, *Centenario* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG HD (`2400×1260`)** tras practicar al menos **15 tarjetas**.
+- **Mini-Logros y tarjetas PNG en UHD:** desbloquea **14 logros** (incluidos *Oído Fino*, *Centenario* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG UHD (`3840×2016`)** tras practicar al menos **15 tarjetas**.
 - **Mazos propios, Anki y respaldo:** añade tarjetas, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt`)** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
 
 ## Consejos para aprovecharla mejor

@@ -28,7 +28,7 @@
     if (!raw || typeof raw !== 'object') return base;
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
     if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
-    if (raw.direction === 'es-en' || raw.direction === 'en-es') base.direction = raw.direction;
+    if (raw.direction === 'es-en' || raw.direction === 'en-es' || raw.direction === 'mix') base.direction = raw.direction;
     if (['a1', 'a2', 'dev', 'custom'].includes(raw.deck)) base.deck = raw.deck;
     if (['auto', 'choice', 'blocks', 'type', 'dictation', 'match'].includes(raw.mode)) base.mode = raw.mode;
     if (typeof raw.learnerName === 'string') {

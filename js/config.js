@@ -180,12 +180,35 @@
       .trim();
   }
 
+  function getSpanishVariants(esText) {
+    const raw = String(esText || '');
+    const withoutNotes = raw.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    const parts = withoutNotes
+      .split('/')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const variants = new Set();
+    if (withoutNotes) variants.add(withoutNotes);
+    parts.forEach((p) => variants.add(p));
+    if (raw.trim()) variants.add(raw.trim());
+    return [...variants];
+  }
+
+  function getPrimarySpanishPhrase(esText) {
+    const clean = String(esText || '')
+      .replace(/\([^)]*\)/g, ' ')
+      .split('/')[0]
+      .replace(/\s+/g, ' ')
+      .trim();
+    return clean || String(esText || '').trim();
+  }
+
   function normalizeSpanishText(str) {
     return String(str || '')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[.,!?¡¿"';:()]/g, ' ')
+      .replace(/[.,!?¡¿"';:()/\\]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -194,7 +217,7 @@
     if (reverse) {
       const normEs = normalizeSpanishText(userText);
       if (!normEs) return false;
-      if (normEs === normalizeSpanishText(card.es)) return true;
+      if (getSpanishVariants(card.es).some((v) => normalizeSpanishText(v) === normEs)) return true;
       if (Array.isArray(card.altsEs)) {
         return card.altsEs.some((alt) => normalizeSpanishText(alt) === normEs);
       }
@@ -313,6 +336,8 @@
   DayOne.utils = {
     normalizeText,
     normalizeSpanishText,
+    getSpanishVariants,
+    getPrimarySpanishPhrase,
     isAnswerCorrect,
     shuffle,
     renderSceneImg,

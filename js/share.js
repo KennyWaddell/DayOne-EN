@@ -19,11 +19,11 @@
   function downloadAchievementPng(state, achievement = null) {
     if (Object.keys(state.progress).length < MIN_PNG_CARDS) return;
     const canvas = document.createElement('canvas');
-    canvas.width = 2400;
-    canvas.height = 1260;
+    canvas.width = 3840;
+    canvas.height = 2016;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    ctx.scale(2, 2);
+    ctx.scale(3.2, 3.2);
 
     const grad = ctx.createLinearGradient(0, 0, 1200, 630);
     grad.addColorStop(0, '#0b1120');

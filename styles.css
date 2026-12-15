@@ -948,6 +948,15 @@ select,
   color: var(--error-text);
 }
 
+.match-btn.is-pair-blocked {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+  opacity: 0.55;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
 .match-btn:disabled {
   cursor: default;
 }

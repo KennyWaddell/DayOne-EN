@@ -6,6 +6,7 @@
   const {
     normalizeText,
     normalizeSpanishText,
+    getPrimarySpanishPhrase,
     isAnswerCorrect,
     shuffle,
     renderSceneImg,
@@ -55,6 +56,7 @@
   let autoStep = 0;
   let currentCard = null;
   let currentMode = 'choice';
+  let currentDirection = 'es-en';
   let cardAnswered = false;
   let scoredThisCard = false;
   let requeuedCurrent = false;
@@ -200,20 +202,35 @@
     }, 2200);
   }
 
+  function resolveDirection() {
+    if (state.direction === 'en-es') return 'en-es';
+    if (state.direction === 'mix') return Math.random() < 0.5 ? 'en-es' : 'es-en';
+    return 'es-en';
+  }
+
   function applyDirectionUI() {
     if (!els.btnDirection) return;
-    const rev = state.direction === 'en-es';
-    els.btnDirection.classList.toggle('is-active', rev);
-    els.btnDirection.setAttribute('aria-pressed', rev ? 'true' : 'false');
-    els.btnDirection.textContent = rev ? '⇄ EN→ES' : '⇄ ES→EN';
-    els.btnDirection.title = rev
-      ? 'Modo inverso: ves inglés y traduces al español (pulsa para cambiar)'
-      : 'Modo normal: ves español y traduces al inglés (pulsa para invertir)';
+    const dir = state.direction;
+    const isActive = dir === 'en-es' || dir === 'mix';
+    els.btnDirection.classList.toggle('is-active', isActive);
+    els.btnDirection.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    if (dir === 'en-es') {
+      els.btnDirection.textContent = '⇄ EN→ES';
+      els.btnDirection.title = 'Modo inverso: ves inglés y traduces al español (pulsa para cambiar a Mix)';
+    } else if (dir === 'mix') {
+      els.btnDirection.textContent = '⇄ Mix';
+      els.btnDirection.title = 'Modo mixto: alterna aleatoriamente ES→EN y EN→ES en cada tarjeta';
+    } else {
+      els.btnDirection.textContent = '⇄ ES→EN';
+      els.btnDirection.title = 'Modo normal: ves español y traduces al inglés (pulsa para invertir)';
+    }
   }
 
   function toggleDirection() {
     unlockSpriteAudio();
-    state.direction = state.direction === 'en-es' ? 'es-en' : 'en-es';
+    const order = ['es-en', 'en-es', 'mix'];
+    const idx = order.indexOf(state.direction);
+    state.direction = order[(idx + 1) % order.length];
     applyDirectionUI();
     saveState(state);
     if (currentCard && !cardAnswered) {
@@ -485,7 +502,7 @@
   function updateKbdLegend() {
     const parts = [];
     if (currentMode === 'choice') parts.push('1–4 elegir');
-    else if (currentMode === 'blocks') parts.push('Toca palabras en orden');
+    else if (currentMode === 'blocks') parts.push('Toca palabras · Enter comprobar · Retroceso quitar');
     else if (currentMode === 'match') parts.push('Une cada pareja');
     else parts.push('Enter comprobar');
 
@@ -549,13 +566,14 @@
 
     currentCard = sessionQueue.shift();
     currentMode = resolveMode(currentCard);
+    currentDirection = resolveDirection();
     autoStep += 1;
     cardAnswered = false;
     scoredThisCard = false;
     requeuedCurrent = false;
     hintUsedThisCard = false;
 
-    const isReverse = state.direction === 'en-es';
+    const isReverse = currentDirection === 'en-es';
     const isMatch = currentMode === 'match';
     const isDictation = currentMode === 'dictation';
 
@@ -632,7 +650,7 @@
   }
 
   function buildChoiceOptions(card) {
-    const reverse = state.direction === 'en-es';
+    const reverse = currentDirection === 'en-es';
     if (reverse) {
       const targetNorm = normalizeSpanishText(card.es);
       const unitPool = getSessionCards();
@@ -711,8 +729,8 @@
     const deckCards = getDeckCards(state, activeUnit === 'global' || state.deck === 'custom' ? 'all' : state.deck);
     for (const c of deckCards) {
       if (c.id === card.id) continue;
-      const src = reverse ? c.es : c.en;
-      const words = src.replace(/[.,!?¡¿]/g, '').split(/\s+/).filter(Boolean);
+      const src = reverse ? getPrimarySpanishPhrase(c.es) : c.en;
+      const words = src.replace(/[.,!?¡¿/()]/g, ' ').split(/\s+/).filter(Boolean);
       for (const w of words) {
         const nw = normWord(w);
         if (nw && !targetLower.has(nw) && !pool.some((p) => normWord(p) === nw)) {
@@ -730,9 +748,9 @@
     els.btnBlocksCheck.disabled = false;
     els.btnBlocksClear.disabled = false;
 
-    const reverse = state.direction === 'en-es';
-    const targetText = reverse ? card.es : card.en;
-    const targetWords = targetText.replace(/[.,!?¡¿]/g, '').split(/\s+/).filter(Boolean);
+    const reverse = currentDirection === 'en-es';
+    const targetText = reverse ? getPrimarySpanishPhrase(card.es) : card.en;
+    const targetWords = targetText.replace(/[.,!?¡¿/()]/g, ' ').split(/\s+/).filter(Boolean);
     const decoys = buildBlockDecoys(card, targetWords, reverse);
     shuffle([...targetWords, ...decoys]).forEach((word) => {
       const chip = document.createElement('button');
@@ -759,7 +777,7 @@
     if (!chosen) return;
     els.btnBlocksCheck.disabled = true;
     els.btnBlocksClear.disabled = true;
-    finalizeAttempt(isAnswerCorrect(chosen, currentCard, state.direction === 'en-es'));
+    finalizeAttempt(isAnswerCorrect(chosen, currentCard, currentDirection === 'en-es'));
   }
 
   function renderMatchMode(card) {
@@ -777,7 +795,7 @@
     const seenEs = new Set([normalizeText(card.es)]);
     const seenEn = new Set([normalizeText(card.en)]);
     for (const candidate of [...extraPool, ...fallbackPool]) {
-      if (pairs.length >= 4) break;
+      if (pairs.length >= 6) break;
       const nEs = normalizeText(candidate.es);
       const nEn = normalizeText(candidate.en);
       if (seenEs.has(nEs) || seenEn.has(nEn)) continue;
@@ -788,6 +806,18 @@
 
     const leftItems = shuffle([...pairs]);
     const rightItems = shuffle([...pairs]);
+    if (pairs.length >= 2) {
+      for (let i = 0; i < rightItems.length; i++) {
+        if (rightItems[i].id === leftItems[i].id) {
+          const j = rightItems.findIndex(
+            (cand, idx) => idx !== i && cand.id !== leftItems[i].id && rightItems[i].id !== leftItems[idx].id
+          );
+          if (j !== -1) {
+            [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+          }
+        }
+      }
+    }
 
     const leftCol = document.createElement('div');
     leftCol.className = 'match-col';
@@ -798,15 +828,33 @@
     let selectedRight = null;
     let matchedCount = 0;
     let mistakes = 0;
+    const failedPairs = new Set();
+    const leftBtns = [];
+    const rightBtns = [];
+
+    const updateBlockedPairsUI = () => {
+      leftBtns.forEach((b) => {
+        const blocked = Boolean(selectedRight && !b.disabled && failedPairs.has(`${b.dataset.cardId}::${selectedRight.dataset.cardId}`));
+        b.classList.toggle('is-pair-blocked', blocked);
+      });
+      rightBtns.forEach((b) => {
+        const blocked = Boolean(selectedLeft && !b.disabled && failedPairs.has(`${selectedLeft.dataset.cardId}::${b.dataset.cardId}`));
+        b.classList.toggle('is-pair-blocked', blocked);
+      });
+    };
 
     const tryMatch = () => {
-      if (!selectedLeft || !selectedRight) return;
+      if (!selectedLeft || !selectedRight) {
+        updateBlockedPairsUI();
+        return;
+      }
       const lBtn = selectedLeft;
       const rBtn = selectedRight;
       selectedLeft = null;
       selectedRight = null;
       lBtn.classList.remove('is-selected');
       rBtn.classList.remove('is-selected');
+      updateBlockedPairsUI();
 
       if (lBtn.dataset.cardId === rBtn.dataset.cardId) {
         lBtn.classList.add('is-correct');
@@ -817,20 +865,23 @@
         const matchedCard = pairs.find((p) => p.id === lBtn.dataset.cardId);
         if (matchedCard) scheduleAutoSpeak(0, matchedCard, 1);
         if (matchedCount >= pairs.length) {
-          finalizeAttempt(mistakes === 0);
+          finalizeAttempt(mistakes === 0, mistakes);
         }
       } else {
+        failedPairs.add(`${lBtn.dataset.cardId}::${rBtn.dataset.cardId}`);
         mistakes += 1;
+        els.cardAttempts.hidden = false;
+        els.cardAttempts.textContent = `Errores: ${mistakes}`;
         lBtn.classList.add('is-wrong');
         rBtn.classList.add('is-wrong');
         setTimeout(() => {
           lBtn.classList.remove('is-wrong');
           rBtn.classList.remove('is-wrong');
-        }, 450);
+        }, 550);
       }
     };
 
-    const reverseMatch = state.direction === 'en-es';
+    const reverseMatch = currentDirection === 'en-es';
     leftItems.forEach((item) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -838,12 +889,13 @@
       btn.dataset.cardId = item.id;
       btn.textContent = reverseMatch ? item.en : item.es;
       btn.addEventListener('click', () => {
-        if (cardAnswered || btn.disabled) return;
+        if (cardAnswered || btn.disabled || btn.classList.contains('is-pair-blocked')) return;
         if (selectedLeft) selectedLeft.classList.remove('is-selected');
         selectedLeft = selectedLeft === btn ? null : btn;
         if (selectedLeft) selectedLeft.classList.add('is-selected');
         tryMatch();
       });
+      leftBtns.push(btn);
       leftCol.appendChild(btn);
     });
 
@@ -854,12 +906,13 @@
       btn.dataset.cardId = item.id;
       btn.textContent = reverseMatch ? item.es : item.en;
       btn.addEventListener('click', () => {
-        if (cardAnswered || btn.disabled) return;
+        if (cardAnswered || btn.disabled || btn.classList.contains('is-pair-blocked')) return;
         if (selectedRight) selectedRight.classList.remove('is-selected');
         selectedRight = selectedRight === btn ? null : btn;
         if (selectedRight) selectedRight.classList.add('is-selected');
         tryMatch();
       });
+      rightBtns.push(btn);
       rightCol.appendChild(btn);
     });
 
@@ -885,13 +938,13 @@
     if (!val) return;
     els.typeInput.disabled = true;
     els.btnTypeCheck.disabled = true;
-    finalizeAttempt(isAnswerCorrect(val, currentCard, state.direction === 'en-es'));
+    finalizeAttempt(isAnswerCorrect(val, currentCard, currentDirection === 'en-es'));
   }
 
-  function finalizeAttempt(isCorrect) {
+  function finalizeAttempt(isCorrect, matchMistakes = 0) {
     cardAnswered = true;
     els.btnKnown.hidden = true;
-    const isReverse = state.direction === 'en-es';
+    const isReverse = currentDirection === 'en-es';
     const expectedText = isReverse ? currentCard.es : currentCard.en;
 
     if (isCorrect) {
@@ -938,7 +991,10 @@
       els.cardAttempts.textContent = `Errores: ${errs}`;
 
       els.feedbackBox.className = 'feedback-box is-error';
-      if (currentMode !== 'choice' && errs < 3) {
+      if (currentMode === 'match' && matchMistakes > 0) {
+        els.feedbackTitle.textContent = `Incorrecto — ${matchMistakes} ${matchMistakes === 1 ? 'fallo' : 'fallos'} al emparejar`;
+        els.feedbackDetail.textContent = 'Pulsa "Repetir" para intentarlo sin errores o "Siguiente".';
+      } else if (currentMode !== 'choice' && errs < 3) {
         els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
         els.feedbackDetail.textContent = 'Pulsa "Repetir", pide una "Pista" o "Ver respuesta".';
         if (currentMode === 'dictation') scheduleAutoSpeak(150, null, 1);
@@ -1031,7 +1087,7 @@
       if (currentMode === 'dictation') els.cardPrompt.hidden = true;
       renderTypeMode();
     }
-    if (currentMode === 'dictation' || (state.direction === 'en-es' && currentMode !== 'match')) {
+    if (currentMode === 'dictation' || (currentDirection === 'en-es' && currentMode !== 'match')) {
       scheduleAutoSpeak(0, currentCard, 1);
     }
     updateKbdLegend();
@@ -1045,7 +1101,7 @@
     }
     cardAnswered = true;
     if (currentMode === 'dictation') els.cardPrompt.hidden = false;
-    const expectedText = state.direction === 'en-es' ? currentCard.es : currentCard.en;
+    const expectedText = currentDirection === 'en-es' ? currentCard.es : currentCard.en;
 
     if (currentMode === 'choice') {
       Array.from(els.choiceGrid.querySelectorAll('.choice-btn')).forEach((b) => {
@@ -1086,7 +1142,7 @@
   }
 
   function showTutorBox(card, includeExample = false) {
-    const isReverse = state.direction === 'en-es';
+    const isReverse = currentDirection === 'en-es';
     const targetPhrase = isReverse ? card.es : card.en;
     const words = targetPhrase.split(/\s+/).filter(Boolean);
     const firstWord = words[0] || '';
@@ -1145,9 +1201,36 @@
       return;
     }
 
-    if (event.key === 'Enter' && cardAnswered && !isTyping && tag !== 'BUTTON') {
-      event.preventDefault();
-      renderNextCard();
+    if (!isTyping && event.key === 'Backspace' && currentMode === 'blocks' && !cardAnswered) {
+      const placed = els.blocksAnswer.querySelectorAll('.word-chip');
+      if (placed.length > 0) {
+        event.preventDefault();
+        els.blocksBank.appendChild(placed[placed.length - 1]);
+      }
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      if (!cardAnswered) {
+        if (currentMode === 'blocks') {
+          event.preventDefault();
+          checkBlocksAnswer();
+          return;
+        }
+        if ((currentMode === 'type' || currentMode === 'dictation') && document.activeElement !== els.typeInput) {
+          if (els.typeInput.value.trim()) {
+            event.preventDefault();
+            checkTypeAnswer(event);
+          }
+          return;
+        }
+      } else {
+        const keepBtn = tag === 'BUTTON' && [els.btnRetry, els.btnSpeak, els.btnDictationPlay, els.btnHint, els.btnReveal].includes(document.activeElement);
+        if (!isTyping && !keepBtn) {
+          event.preventDefault();
+          renderNextCard();
+        }
+      }
     }
   }
 

@@ -111,6 +111,7 @@ window.DECK_A1 = [
     es: 'De nada',
     en: 'You are welcome',
     alts: ["you're welcome", 'no problem'],
+    altsEs: ['no hay de que', 'con mucho gusto'],
     distractors: ['Please', 'I am sorry', 'Nice to meet you'],
     hint: 'Literalmente "Eres bienvenido", es la respuesta estándar a "Thank you".',
     example: 'Thanks! — You are welcome.'
@@ -193,6 +194,7 @@ window.DECK_A1 = [
     es: '¿Y tú?',
     en: 'And you?',
     alts: ['how about you?'],
+    altsEs: ['y usted', '¿y usted?'],
     distractors: ['Who are you?', 'Where are you?', 'Thank you'],
     hint: 'Después de decir "I am fine, thank you", se devuelve la pregunta con "And you?".',
     example: 'I am good, thanks. And you?'
@@ -251,6 +253,7 @@ window.DECK_A1 = [
     es: 'Que tengas un buen día',
     en: 'Have a nice day',
     alts: ['have a good day'],
+    altsEs: ['que tenga un buen dia', 'ten un buen dia', 'tenga un buen dia'],
     distractors: ['Good morning', 'See you later', 'You are welcome'],
     hint: 'Es la frase más común en tiendas y oficinas al despedirse: "Have a nice day!".',
     example: 'Here is your coffee. Have a nice day!'
@@ -263,6 +266,7 @@ window.DECK_A1 = [
     es: '¿Puedes repetir, por favor?',
     en: 'Can you repeat, please?',
     alts: ['could you repeat, please?', 'can you repeat that, please?'],
+    altsEs: ['puede repetir por favor', 'puedes repetir'],
     distractors: ['Can you help me?', 'What is your name?', 'I am sorry'],
     hint: '"Can you...?" sirve para pedir favores simples de forma directa y educada.',
     example: 'Sorry, I did not hear. Can you repeat, please?'
@@ -274,6 +278,7 @@ window.DECK_A1 = [
     emoji: '🆘',
     es: 'Disculpa, ¿puedes ayudarme?',
     en: 'Excuse me, can you help me?',
+    altsEs: ['disculpe puede ayudarme', 'perdon puedes ayudarme', 'con permiso puede ayudarme'],
     distractors: ['Sorry, I help you', 'Please, you help me', 'Excuse me, where are you?'],
     hint: '"Excuse me" se usa para llamar la atención con educación antes de preguntar.',
     example: 'Excuse me, can you help me with this bag?'
@@ -286,6 +291,7 @@ window.DECK_A1 = [
     es: 'Es un placer',
     en: 'It is my pleasure',
     alts: ["it's my pleasure", 'my pleasure'],
+    altsEs: ['el placer es mio', 'con mucho gusto', 'un placer'],
     distractors: ['I am sorry', 'No, thank you', 'See you tomorrow'],
     hint: 'Respuesta elegante y caballerosa tras un "Thank you", equivalente a "Con mucho gusto".',
     example: 'Thank you for holding the door. — It is my pleasure.'
@@ -298,6 +304,7 @@ window.DECK_A1 = [
     es: 'No hay de qué',
     en: 'Do not mention it',
     alts: ["don't mention it", 'not at all', 'no problem'],
+    altsEs: ['de nada', 'no pasa nada', 'ni lo menciones'],
     distractors: ['Excuse me', 'Good afternoon', 'Yes, please'],
     hint: 'Equivalente clásico y cortés a "No hay de qué" o "Ni lo menciones".',
     example: 'Thanks for your help! — Do not mention it.'
@@ -310,6 +317,7 @@ window.DECK_A1 = [
     es: 'Después de usted',
     en: 'After you',
     alts: ['ladies first'],
+    altsEs: ['despues de ti'],
     distractors: ['Before me', 'See you later', 'Excuse me'],
     hint: 'Frase breve e imprescindible al ceder el paso en una puerta, ascensor o fila.',
     example: 'Please go ahead, after you.'
@@ -334,6 +342,7 @@ window.DECK_A1 = [
     es: 'Por favor, tome asiento',
     en: 'Please have a seat',
     alts: ['have a seat, please', 'please sit down'],
+    altsEs: ['por favor toma asiento', 'tome asiento', 'toma asiento', 'sientate por favor', 'sientese por favor'],
     distractors: ['Stand up, please', 'Good night', 'After you'],
     hint: '"Have a seat" suena mucho más amable y hospitalario que "Sit down".',
     example: 'Welcome! Please have a seat.'
@@ -358,6 +367,7 @@ window.DECK_A1 = [
     es: '¿Le importaría...?',
     en: 'Would you mind?',
     alts: ['do you mind?'],
+    altsEs: ['te importaria', 'le importaria', 'te molesta', 'le molesta'],
     distractors: ['How are you?', 'Who are you?', 'Thank you very much'],
     hint: 'Fórmula muy educada para pedir un favor sin sonar exigente.',
     example: 'Would you mind closing the door?'
@@ -382,6 +392,7 @@ window.DECK_A1 = [
     es: 'Cuídate mucho',
     en: 'Take care',
     alts: ['take care of yourself'],
+    altsEs: ['cuidate', 'cuidese', 'cuidese mucho'],
     distractors: ['See you tomorrow', 'Be my guest', 'Pardon me'],
     hint: 'Despedida cálida y afectuosa usada tanto entre amigos como con clientes o colegas.',
     example: 'Have a safe trip home. Take care!'

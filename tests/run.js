@@ -44,7 +44,15 @@ function makeEl(id = '', tag = 'div', dataset = {}) {
     },
     setAttribute() {},
     getAttribute() { return ''; },
-    appendChild(ch) { ch.parentElement = this; children.push(ch); return ch; },
+    appendChild(ch) {
+      if (ch.parentElement && Array.isArray(ch.parentElement.children)) {
+        const idx = ch.parentElement.children.indexOf(ch);
+        if (idx !== -1) ch.parentElement.children.splice(idx, 1);
+      }
+      ch.parentElement = this;
+      children.push(ch);
+      return ch;
+    },
     remove() {},
     focus() {},
     reset() {},
@@ -162,6 +170,7 @@ function createAppVm(winData) {
   const modePills = ['choice', 'blocks', 'type', 'dictation', 'match', 'auto'].map((m) => makeEl('', 'button', { mode: m }));
   const tabBtns = ['study', 'custom', 'guide', 'backup'].map((v) => makeEl('', 'button', { view: v }));
   const storage = {};
+  const docListeners = {};
   let domLoadedCb = null;
 
   const ctx = {
@@ -184,7 +193,11 @@ function createAppVm(winData) {
             : sel === '.tab-btn' ? tabBtns
               : []
       ),
-      addEventListener(ev, fn) { if (ev === 'DOMContentLoaded') domLoadedCb = fn; },
+      addEventListener(ev, fn) {
+        if (ev === 'DOMContentLoaded') domLoadedCb = fn;
+        (docListeners[ev] ||= []).push(fn);
+      },
+      trigger(ev, e = {}) { (docListeners[ev] || []).forEach((fn) => fn({ preventDefault() {}, ...e })); },
       activeElement: null
     },
     localStorage: {
@@ -243,6 +256,21 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
     DayOne.utils.isAnswerCorrect('Como estas', { es: '¿Cómo estás?' }, true),
     true
   );
+  assert.strictEqual(
+    DayOne.utils.isAnswerCorrect('Disculpa', { es: 'Disculpa / Con permiso' }, true),
+    true
+  );
+  assert.strictEqual(
+    DayOne.utils.isAnswerCorrect('Con permiso', { es: 'Disculpa / Con permiso' }, true),
+    true
+  );
+  assert.strictEqual(
+    DayOne.utils.isAnswerCorrect('Buenas noches', { es: 'Buenas noches (al despedirse)' }, true),
+    true
+  );
+  assert.strictEqual(DayOne.utils.getPrimarySpanishPhrase('Perdone / Disculpe (formal)'), 'Perdone');
+  const afterYou = winData.DECK_A1.find((c) => c.id === 'a1-183');
+  assert.strictEqual(DayOne.utils.isAnswerCorrect('Después de ti', afterYou, true), true);
 
   // 3. SM-2 cap (31d) & mature lapse
   const s = DayOne.storage.defaultState();
@@ -297,28 +325,71 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(saved.progress[knownId].interval, 31);
   assert.strictEqual(saved.progress[knownId].lapses, 0);
 
-  // Choice mode ES->EN & EN->ES + 3 wrong attempts -> Tutor opens
+  // Choice mode ES->EN, EN->ES & Mix
+  assert.strictEqual(DayOne.storage.sanitizeState({ direction: 'mix' }).direction, 'mix');
   modePills.find((p) => p.dataset.mode === 'choice').click();
   assert.strictEqual(elements.get('choice-grid').children.length, 4, 'Choice renders 4 options');
   elements.get('btn-direction').click();
   assert.strictEqual(elements.get('btn-direction').textContent, '⇄ EN→ES');
   assert.strictEqual(elements.get('choice-grid').children.length, 4, 'Reverse choice renders 4 options');
   elements.get('btn-direction').click();
+  assert.strictEqual(elements.get('btn-direction').textContent, '⇄ Mix');
+  assert.strictEqual(elements.get('choice-grid').children.length, 4, 'Mix choice renders 4 options');
+  elements.get('btn-direction').click();
+  assert.strictEqual(elements.get('btn-direction').textContent, '⇄ ES→EN');
 
-  // Blocks mode renders chips & clears cleanly
+  // Blocks mode EN->ES renders clean chips without '/' or '()' + supports Backspace & Enter
+  elements.get('btn-direction').click(); // -> EN->ES
   modePills.find((p) => p.dataset.mode === 'blocks').click();
-  assert(elements.get('blocks-bank').children.length >= 2, 'Blocks renders word chips');
+  const bankChips = elements.get('blocks-bank').children;
+  assert(bankChips.length >= 2, 'Blocks renders word chips');
+  assert(!bankChips.some((c) => c.textContent === '/' || c.textContent.includes('(')), 'Blocks must not include / or () tokens');
+  bankChips[0].click();
+  assert.strictEqual(elements.get('blocks-answer').children.length, 1);
+  ctx.document.trigger('keydown', { key: 'Backspace' });
+  assert.strictEqual(elements.get('blocks-answer').children.length, 0, 'Backspace removes last block');
+  bankChips[0].click();
+  ctx.document.trigger('keydown', { key: 'Enter' });
+  assert.strictEqual(elements.get('feedback-box').hidden, false, 'Enter submits blocks answer');
+  ctx.document.trigger('keydown', { key: 'Enter' });
+  assert.strictEqual(elements.get('feedback-box').hidden, true, 'Second Enter advances to next card');
+  elements.get('btn-direction').click(); // -> Mix
+  elements.get('btn-direction').click(); // -> ES->EN
 
-  // Type mode wrong -> Difíciles (1) -> Ver respuesta (2-step) -> Repetir/Conquer
+  // Match mode: 6 pairs, strict derangement (no pair aligned), blocks re-clicking failed pair
+  modePills.find((p) => p.dataset.mode === 'match').click();
+  const [lCol, rCol] = elements.get('match-grid').children;
+  assert.strictEqual(lCol.children.length, 6, 'Match renders 6 left pairs');
+  assert.strictEqual(rCol.children.length, 6, 'Match renders 6 right pairs');
+  for (let i = 0; i < 6; i++) {
+    assert.notStrictEqual(lCol.children[i].dataset.cardId, rCol.children[i].dataset.cardId, `Row ${i} must not align`);
+  }
+  const wrongRight = rCol.children.find((rb) => rb.dataset.cardId !== lCol.children[0].dataset.cardId);
+  lCol.children[0].click();
+  wrongRight.click();
+  assert.strictEqual(elements.get('card-attempts').textContent, 'Errores: 1');
+  lCol.children[0].click();
+  assert.strictEqual(wrongRight.classList.contains('is-pair-blocked'), true, 'Failed pair is blocked when re-selecting');
+  wrongRight.click();
+  assert.strictEqual(elements.get('card-attempts').textContent, 'Errores: 1', 'Blocked pair cannot be clicked again');
+  lCol.children[0].click(); // deselect
+  for (const lb of lCol.children) {
+    const rb = rCol.children.find((x) => x.dataset.cardId === lb.dataset.cardId);
+    lb.click();
+    rb.click();
+  }
+  assert.strictEqual(elements.get('feedback-title').textContent, 'Incorrecto — 1 fallo al emparejar');
+
+  // Type mode wrong -> Difíciles (3) -> Ver respuesta (2-step) -> Conquer all
   modePills.find((p) => p.dataset.mode === 'type').click();
   elements.get('type-input').value = 'completely wrong';
   elements.get('mode-type').trigger('submit');
   elements.get('btn-back-roadmap').click();
-  assert.strictEqual(elements.get('btn-hard-review').textContent, '🎯 Difíciles (1)');
+  assert.strictEqual(elements.get('btn-hard-review').textContent, '🎯 Difíciles (3)');
   assert.strictEqual(elements.get('btn-hard-review').disabled, false);
 
   elements.get('btn-hard-review').click();
-  assert.strictEqual(elements.get('lesson-title').textContent, 'Repaso de difíciles (1)');
+  assert.strictEqual(elements.get('lesson-title').textContent, 'Repaso de difíciles (3)');
   // 2-step Ver respuesta confirm
   elements.get('btn-reveal').click();
   assert.strictEqual(elements.get('btn-reveal').textContent, '¿Seguro? Pulsa otra vez');
@@ -326,6 +397,8 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(elements.get('feedback-title').textContent, 'Respuesta revelada');
   assert.strictEqual(elements.get('tutor-box').hidden, false);
   elements.get('btn-next').click();
+  elements.get('btn-known').click();
+  elements.get('btn-known').click();
   elements.get('btn-known').click();
   assert.strictEqual(elements.get('empty-title').textContent, '¡Difíciles superadas!');
   assert.strictEqual(elements.get('empty-visual').children[0].children[0].src, './assets/scenes/winners.svg');
@@ -351,9 +424,10 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   // PNG canvas generation test (mock 2d context)
   const origCreateEl = ctx.document.createElement;
   let pngDownloaded = false;
+  let lastCanvas = null;
   ctx.document.createElement = (tag) => {
     if (tag === 'canvas') {
-      return {
+      lastCanvas = {
         width: 0,
         height: 0,
         getContext: () => ({
@@ -363,6 +437,7 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
         }),
         toDataURL: () => 'data:image/png;base64,ok'
       };
+      return lastCanvas;
     }
     const el = origCreateEl(tag);
     if (tag === 'a') {
@@ -373,7 +448,9 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   const pngState = DayOne.storage.defaultState();
   for (let i = 0; i < 15; i++) pngState.progress[`a1-00${i + 1}`] = { interval: 1, easeFactor: 2.5, repetitions: 2, nextReview: Date.now() };
   DayOne.share.downloadAchievementPng(pngState, null);
-  assert.strictEqual(pngDownloaded, true, 'HD PNG generator should emit downloadable data URL');
+  assert.strictEqual(pngDownloaded, true, 'UHD PNG generator should emit downloadable data URL');
+  assert.strictEqual(lastCanvas.width, 3840);
+  assert.strictEqual(lastCanvas.height, 2016);
   ctx.document.createElement = origCreateEl;
 }
 
