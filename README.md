@@ -35,7 +35,7 @@ Y abre `http://localhost:8080/`.
   - **Escribir:** escritura libre tolerante a puntuación, contracciones en inglés (`don't` / `do not`) y tildes en español (`EN→ES`).
   - **Dictado:** escucha el audio en inglés sin ver el texto y escríbelo (en inglés o traducido al español en `EN→ES`).
   - **Emparejar:** relaciona 4 frases en español con sus 4 equivalentes en inglés en dos columnas.
-  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🔊** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y **2 veces** al responder.
+  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🔊** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder.
 - **Repetición Espaciada (SM-2 mejorado):** cada acierto alarga el repaso (1 día → 3 días → multiplicador dinámico hasta un tope de **31 días**), premiando la escritura directa sin pistas y suavizando los olvidos en tarjetas maduras. Si fallas, la tarjeta vuelve 2 turnos después.
 - **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **✅ Ya me la sé** si ya dominas la frase (pasa directo a 31 días), **↻ Repetir** tras responder, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
 - **Mini-Logros y tarjetas PNG en HD:** desbloquea **14 logros** (incluidos *Oído Fino*, *Centenario* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG HD (`2400×1260`)** tras practicar al menos **15 tarjetas**.

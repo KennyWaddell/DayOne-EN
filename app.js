@@ -814,6 +814,8 @@
         lBtn.disabled = true;
         rBtn.disabled = true;
         matchedCount += 1;
+        const matchedCard = pairs.find((p) => p.id === lBtn.dataset.cardId);
+        if (matchedCard) scheduleAutoSpeak(0, matchedCard, 1);
         if (matchedCount >= pairs.length) {
           finalizeAttempt(mistakes === 0);
         }
@@ -925,7 +927,7 @@
       els.btnHint.hidden = true;
       els.btnReveal.hidden = true;
       els.btnRetry.hidden = currentMode === 'choice';
-      scheduleAutoSpeak(150, null, 2);
+      if (currentMode !== 'match') scheduleAutoSpeak(150, null, 1);
     } else {
       updateSm2(state, currentCard.id, false);
       state.streak = 0;
@@ -945,7 +947,7 @@
         els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
         els.feedbackDetail.textContent = `Forma correcta: "${expectedText}"`;
         els.btnReveal.hidden = true;
-        scheduleAutoSpeak(150, null, 2);
+        if (currentMode !== 'match') scheduleAutoSpeak(150, null, 1);
       }
 
       if (!requeuedCurrent) {
@@ -1075,7 +1077,7 @@
     els.btnReveal.hidden = true;
     els.btnRetry.hidden = true;
     els.btnNext.hidden = false;
-    scheduleAutoSpeak(150, null, 2);
+    scheduleAutoSpeak(150, null, 1);
 
     saveState(state);
     updateHudAndProgress();
