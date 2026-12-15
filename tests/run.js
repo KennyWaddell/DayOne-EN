@@ -375,35 +375,6 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   DayOne.share.downloadAchievementPng(pngState, null);
   assert.strictEqual(pngDownloaded, true, 'HD PNG generator should emit downloadable data URL');
   ctx.document.createElement = origCreateEl;
-
-  // 7. Web Audio SFX (correct, wrong & mute)
-  const sfxLog = [];
-  ctx.window.AudioContext = class {
-    constructor() { this.state = 'suspended'; this.currentTime = 0; this.destination = {}; }
-    async resume() { this.state = 'running'; }
-    createDynamicsCompressor() {
-      const p = () => ({ setValueAtTime() {} });
-      return { threshold: p(), knee: p(), ratio: p(), attack: p(), release: p(), connect() {} };
-    }
-    createOscillator() {
-      const osc = { type: '', frequency: { setValueAtTime() {} }, connect() {}, start() {}, stop() {} };
-      sfxLog.push(osc);
-      return osc;
-    }
-    createGain() {
-      return {
-        gain: { setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
-        connect() {}
-      };
-    }
-  };
-  await DayOne.audio.playSfx('correct', false);
-  assert.strictEqual(sfxLog.length, 0, 'Muted SFX must emit no oscillators');
-  await DayOne.audio.playSfx('correct', true);
-  assert(sfxLog.some((o) => o.type === 'triangle'), 'Correct SFX uses audible triangle wave');
-  const beforeWrong = sfxLog.length;
-  await DayOne.audio.playSfx('wrong', true);
-  assert(sfxLog.slice(beforeWrong).some((o) => o.type === 'triangle'), 'Wrong SFX uses audible triangle wave');
 }
 
 async function main() {

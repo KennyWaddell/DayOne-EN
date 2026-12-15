@@ -7,7 +7,6 @@
   function defaultState() {
     return {
       theme: 'dark',
-      soundEnabled: true,
       autoAudio: true,
       direction: 'es-en',
       deck: 'a1',
@@ -28,7 +27,6 @@
     const base = defaultState();
     if (!raw || typeof raw !== 'object') return base;
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
-    if (typeof raw.soundEnabled === 'boolean') base.soundEnabled = raw.soundEnabled;
     if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
     if (raw.direction === 'es-en' || raw.direction === 'en-es') base.direction = raw.direction;
     if (['a1', 'a2', 'dev', 'custom'].includes(raw.deck)) base.deck = raw.deck;

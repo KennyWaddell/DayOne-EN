@@ -25,7 +25,6 @@
     getAchievements
   } = DayOne.storage;
   const {
-    playSfx,
     hasCardAudio,
     preloadSpriteBlob,
     unlockSpriteAudio,
@@ -73,8 +72,6 @@
     hudStreak: $('hud-streak'),
     hudAchievementsBtn: $('hud-achievements-btn'),
     hudAchievements: $('hud-achievements'),
-    sfxToggle: $('sfx-toggle'),
-    sfxIcon: $('sfx-icon'),
     themeToggle: $('theme-toggle'),
     themeIcon: $('theme-icon'),
     confettiLayer: $('confetti-layer'),
@@ -190,18 +187,6 @@
     saveState(state);
   }
 
-  function applySfxUI() {
-    els.sfxIcon.textContent = state.soundEnabled ? '🔔' : '🔕';
-    els.sfxToggle.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
-  }
-
-  function toggleSfx() {
-    state.soundEnabled = !state.soundEnabled;
-    applySfxUI();
-    saveState(state);
-    if (state.soundEnabled) playSfx('correct', state.soundEnabled);
-  }
-
   function launchConfetti() {
     if (!els.confettiLayer) return;
     els.confettiLayer.textContent = '';
@@ -266,7 +251,7 @@
 
   function scheduleAutoSpeak(delayMs = 0, cardOverride = null, times = 1) {
     clearAutoSpeakTimer();
-    if (!state.soundEnabled || !state.autoAudio) return;
+    if (!state.autoAudio) return;
     const targetCard = cardOverride || currentCard;
     if (!targetCard || !hasCardAudio(targetCard)) return;
     const run = () => {
@@ -554,7 +539,6 @@
           saveState(state);
           updateHudAndProgress();
         }
-        playSfx('complete', state.soundEnabled);
         launchConfetti();
       }
       return;
@@ -830,7 +814,6 @@
         lBtn.disabled = true;
         rBtn.disabled = true;
         matchedCount += 1;
-        playSfx('correct', state.soundEnabled);
         if (matchedCount >= pairs.length) {
           finalizeAttempt(mistakes === 0);
         }
@@ -838,7 +821,6 @@
         mistakes += 1;
         lBtn.classList.add('is-wrong');
         rBtn.classList.add('is-wrong');
-        playSfx('wrong', state.soundEnabled);
         setTimeout(() => {
           lBtn.classList.remove('is-wrong');
           rBtn.classList.remove('is-wrong');
@@ -943,11 +925,9 @@
       els.btnHint.hidden = true;
       els.btnReveal.hidden = true;
       els.btnRetry.hidden = currentMode === 'choice';
-      playSfx('correct', state.soundEnabled);
-      scheduleAutoSpeak(440, null, 2);
+      scheduleAutoSpeak(150, null, 2);
     } else {
       updateSm2(state, currentCard.id, false);
-      playSfx('wrong', state.soundEnabled);
       state.streak = 0;
       const errs = (sessionErrors[currentCard.id] || 0) + 1;
       sessionErrors[currentCard.id] = errs;
@@ -959,13 +939,13 @@
       if (currentMode !== 'choice' && errs < 3) {
         els.feedbackTitle.textContent = 'Incorrecto — inténtalo de nuevo';
         els.feedbackDetail.textContent = 'Pulsa "Repetir", pide una "Pista" o "Ver respuesta".';
-        if (currentMode === 'dictation') scheduleAutoSpeak(420, null, 1);
+        if (currentMode === 'dictation') scheduleAutoSpeak(150, null, 1);
       } else {
         if (currentMode === 'dictation') els.cardPrompt.hidden = false;
         els.feedbackTitle.textContent = 'Incorrecto — revisa la respuesta';
         els.feedbackDetail.textContent = `Forma correcta: "${expectedText}"`;
         els.btnReveal.hidden = true;
-        scheduleAutoSpeak(420, null, 2);
+        scheduleAutoSpeak(150, null, 2);
       }
 
       if (!requeuedCurrent) {
@@ -1023,7 +1003,6 @@
       sessionDone += 1;
       state.score += 5;
     }
-    playSfx('correct', state.soundEnabled);
     saveState(state);
     showToast('✅ Marcada como conocida (+5 pts · próximo repaso en 31 días)');
     renderNextCard();
@@ -1195,7 +1174,6 @@
 
   function init() {
     applyTheme();
-    applySfxUI();
     applyAutoAudioUI();
     applyDirectionUI();
     document.addEventListener('pointerdown', unlockSpriteAudio, { once: true, passive: true });
@@ -1208,7 +1186,6 @@
       saveState(state);
     });
     els.btnShareSummaryPng.addEventListener('click', () => downloadAchievementPng(state, null));
-    els.sfxToggle.addEventListener('click', toggleSfx);
     els.themeToggle.addEventListener('click', toggleTheme);
     els.tabBtns.forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
@@ -1321,7 +1298,6 @@
         currentCard = null;
         sessionQueue = [];
         applyTheme();
-        applySfxUI();
         applyAutoAudioUI();
         applyDirectionUI();
         els.learnerNameInput.value = state.learnerName || '';

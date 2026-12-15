@@ -16,82 +16,6 @@
   let autoSpeakTimer = null;
   let repeatSeqToken = 0;
   let audioCtx = null;
-  let sfxCompressor = null;
-
-  function getSfxOutput() {
-    if (!audioCtx) return null;
-    if (!sfxCompressor && typeof audioCtx.createDynamicsCompressor === 'function') {
-      sfxCompressor = audioCtx.createDynamicsCompressor();
-      sfxCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
-      sfxCompressor.knee.setValueAtTime(12, audioCtx.currentTime);
-      sfxCompressor.ratio.setValueAtTime(4, audioCtx.currentTime);
-      sfxCompressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-      sfxCompressor.release.setValueAtTime(0.15, audioCtx.currentTime);
-      sfxCompressor.connect(audioCtx.destination);
-    }
-    return sfxCompressor || audioCtx.destination;
-  }
-
-  async function playSfx(kind, soundEnabled = true) {
-    if (!soundEnabled) return;
-    const AudioCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtor) return;
-    try {
-      if (!audioCtx) audioCtx = new AudioCtor();
-      if (audioCtx.state !== 'running') {
-        await audioCtx.resume();
-      }
-
-      const now = audioCtx.currentTime;
-      const outNode = getSfxOutput();
-      const playChime = (freq, startOffset, duration, peak = 0.62, shimmer = true) => {
-        const t0 = now + startOffset;
-        const sustainEnd = t0 + Math.max(0.035, duration * 0.58);
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, t0);
-        gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
-        gain.gain.linearRampToValueAtTime(peak * 0.88, sustainEnd);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
-        osc.connect(gain);
-        gain.connect(outNode);
-        osc.start(t0);
-        osc.stop(t0 + duration + 0.02);
-
-        if (shimmer) {
-          const over = audioCtx.createOscillator();
-          const overGain = audioCtx.createGain();
-          over.type = 'sine';
-          over.frequency.setValueAtTime(freq * 2, t0);
-          overGain.gain.setValueAtTime(0.0001, t0);
-          overGain.gain.linearRampToValueAtTime(peak * 0.34, t0 + 0.01);
-          overGain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * 0.72);
-          over.connect(overGain);
-          overGain.connect(outNode);
-          over.start(t0);
-          over.stop(t0 + duration + 0.02);
-        }
-      };
-
-      if (kind === 'correct') {
-        playChime(587.33, 0, 0.14, 0.6, true);
-        playChime(783.99, 0.08, 0.16, 0.62, true);
-        playChime(1046.5, 0.16, 0.24, 0.65, true);
-      } else if (kind === 'wrong') {
-        playChime(349.23, 0, 0.16, 0.58, true);
-        playChime(246.94, 0.12, 0.28, 0.62, true);
-      } else if (kind === 'complete') {
-        playChime(523.25, 0, 0.15, 0.6, true);
-        playChime(659.25, 0.09, 0.15, 0.62, true);
-        playChime(783.99, 0.18, 0.18, 0.64, true);
-        playChime(1046.5, 0.27, 0.38, 0.68, true);
-      }
-    } catch {
-      // Ignorar si Web Audio está bloqueado
-    }
-  }
 
   function hasCardAudio(card) {
     if (!card) return false;
@@ -329,7 +253,6 @@
   }
 
   DayOne.audio = {
-    playSfx,
     hasCardAudio,
     preloadSpriteBlob,
     unlockSpriteAudio,
