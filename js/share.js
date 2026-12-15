@@ -58,7 +58,7 @@
     if (learner) {
       ctx.fillStyle = '#6ee7b7';
       ctx.font = '700 26px system-ui, sans-serif';
-      ctx.fillText(`🎓 Estudiante: ${learner}`, 84, 224, 1032);
+      ctx.fillText(`🎓 Estudiante: ${learner}`, 84, 224, 630);
     }
     const heading = achievement
       ? `${achievement.icon}  Logro: ${achievement.title}`
@@ -69,10 +69,19 @@
 
     ctx.fillStyle = '#10b981';
     ctx.font = '800 50px system-ui, sans-serif';
-    ctx.fillText(heading, 84, 285, 1032);
+    ctx.fillText(heading, 84, 285, 630);
     ctx.fillStyle = '#e2e8f0';
     ctx.font = '500 28px system-ui, sans-serif';
-    ctx.fillText(subline, 84, 338, 1032);
+    ctx.fillText(subline, 84, 338, 630);
+
+    // Gancho social limpio (sin recuadro ni emoji) a la derecha para invitar a entrar
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 24px system-ui, sans-serif';
+    ctx.fillText('¿Crees que puedes', 778, 250, 312);
+    ctx.fillText('superarme en inglés?', 778, 282, 312);
+    ctx.fillStyle = '#34d399';
+    ctx.font = '700 21px system-ui, sans-serif';
+    ctx.fillText('¡Entra y demuéstralo hoy!', 778, 324, 312);
 
     const metrics = [
       `⭐ Puntos: ${state.score}`,
@@ -95,10 +104,12 @@
     const appUrl = window.location.protocol.startsWith('http')
       ? `${window.location.origin}${window.location.pathname}`
       : 'https://kennywaddell.github.io/DayOne-EN/';
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '600 21px system-ui, sans-serif';
+    ctx.fillStyle = '#34d399';
+    ctx.font = '700 22px system-ui, sans-serif';
     ctx.fillText(`Web: ${appUrl}`, 84, 535, 1032);
-    ctx.fillText('Repo: github.com/KennyWaddell/DayOne-EN · Licencia GPLv3', 84, 566, 1032);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 20px system-ui, sans-serif';
+    ctx.fillText('Repo: github.com/KennyWaddell/DayOne-EN · Licencia GPLv3', 84, 568, 1032);
 
     const link = document.createElement('a');
     link.download = achievement ? `dayone-${achievement.id}.png` : 'dayone-progreso.png';

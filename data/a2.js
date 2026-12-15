@@ -1149,5 +1149,122 @@ window.DECK_A2 = [
     distractors: ['No forget wash your hands with soup and water', 'Do not remember to wash your hands', 'Do not forget washing the hands with soap'],
     hint: '¡No confundas "soap" (jabón) con "soup" (sopa)!',
     example: 'After petting the dog, do not forget to wash your hands with soap and water.'
+  },
+  {
+    id: 'a2-101',
+    level: 'A2',
+    category: 'Conversación',
+    emoji: '📜',
+    es: 'Palabra por palabra',
+    en: 'Word for word',
+    distractors: ['Word by word to', 'Words to words', 'Word in word'],
+    hint: 'La expresión fija en inglés usa la preposición "for": "word for word".',
+    example: 'Do not translate word for word; focus on the full meaning.'
+  },
+  {
+    id: 'a2-102',
+    level: 'A2',
+    category: 'Adverbios',
+    emoji: '⏳',
+    es: 'Lentamente',
+    altsEs: ['despacio'],
+    en: 'Slowly',
+    distractors: ['Slowness', 'Slowerly', 'Softly'],
+    hint: 'Muchos adverbios de modo se forman añadiendo "-ly" al adjetivo ("slow" → "slowly").',
+    example: 'Read the instructions slowly so you do not miss any step.'
+  },
+  {
+    id: 'a2-103',
+    level: 'A2',
+    category: 'Vida Cotidiana',
+    emoji: '💐',
+    es: 'Aniversario',
+    en: 'Anniversary',
+    distractors: ['Aniversaries', 'Birthday party', 'Annual day'],
+    hint: '¡Ojo con la ortografía! En inglés lleva doble "n": "Anniversary".',
+    example: 'My parents celebrate their wedding anniversary every June.'
+  },
+  {
+    id: 'a2-104',
+    level: 'A2',
+    category: 'Vida Cotidiana',
+    emoji: '🧑‍🎓',
+    es: 'Graduación',
+    en: 'Graduation',
+    distractors: ['Graduated day', 'Graduate', 'Grade ceremony'],
+    hint: 'Se pronuncia con sonido suave /ˌɡrædʒuˈeɪʃən/ al final ("-tion").',
+    example: 'Our whole family took photos at my sister’s graduation.'
+  },
+  {
+    id: 'a2-105',
+    level: 'A2',
+    category: 'Tiempo libre',
+    emoji: '🎉',
+    es: '¿Quieres bailar?',
+    altsEs: ['¿quiere bailar?'],
+    en: 'Do you want to dance?',
+    distractors: ['Are you want to dance?', 'Do you want dancing?', 'Want you to dance?'],
+    hint: 'Después de "want" va "to" + verbo en infinitivo: "want to dance".',
+    example: 'They are playing your favorite song—do you want to dance?'
+  },
+  {
+    id: 'a2-106',
+    level: 'A2',
+    category: 'Tiempo libre',
+    emoji: '😄',
+    es: 'Sí, quiero bailar',
+    en: 'Yes, I want to dance',
+    distractors: ['Yes, I want dance', 'Yes, I am wanting to dance', 'Yes, I wants to dance'],
+    hint: 'Mantén la estructura "I want to + verbo" sin omitir el "to".',
+    example: 'Yes, I want to dance! Let’s go to the floor.'
+  },
+  {
+    id: 'a2-107',
+    level: 'A2',
+    category: 'Tiempo libre',
+    emoji: '🙅',
+    es: 'No quiero bailar',
+    en: 'I do not want to dance',
+    alts: ["i don't want to dance"],
+    distractors: ['I no want to dance', 'I am not want to dance', 'I do not want dancing'],
+    hint: 'En presente simple se niega con "do not" (o "don\'t") delante de "want".',
+    example: 'Thank you for asking, but I do not want to dance right now.'
+  },
+  {
+    id: 'a2-108',
+    level: 'A2',
+    category: 'Conversación',
+    emoji: '💍',
+    es: '¿Te quieres casar conmigo?',
+    altsEs: ['¿quieres casarte conmigo?'],
+    en: 'Will you marry me?',
+    distractors: ['Do you marry with me?', 'Will you marry with me?', 'Are you marry me?'],
+    hint: '¡Sin "with"! En inglés "marry" lleva el objeto directo: "marry me", y la propuesta clásica usa "Will you...?".',
+    example: 'He knelt with the ring and asked, "Will you marry me?"'
+  },
+  {
+    id: 'a2-109',
+    level: 'A2',
+    category: 'Vida Cotidiana',
+    emoji: '✨',
+    es: 'Hay muchas estrellas',
+    en: 'There are so many stars',
+    alts: ['there are many stars'],
+    distractors: ['There is so many stars', 'Have so many stars', 'There are so much stars'],
+    hint: 'Con plural contable ("stars") usamos "There are" y "many" (nunca "much").',
+    example: 'Far from the city lights, there are so many stars in the sky.'
+  },
+  {
+    id: 'a2-110',
+    level: 'A2',
+    category: 'Vida Cotidiana',
+    emoji: '🌟',
+    es: 'Hay luna llena',
+    altsEs: ['es luna llena'],
+    en: 'It is a full moon',
+    alts: ["it's a full moon"],
+    distractors: ['There have a full moon', 'Is a moon full', 'It is a filled moon'],
+    hint: '"Full moon" significa luna llena; en inglés se presenta con "It is a full moon".',
+    example: 'Look how bright the yard is tonight—it is a full moon!'
   }
 ];

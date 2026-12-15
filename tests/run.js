@@ -29,8 +29,10 @@ function makeEl(id = '', tag = 'div', dataset = {}) {
     alt: '',
     decoding: '',
     className: '',
+    onclick: null,
     style: {},
     children,
+    get lastElementChild() { return children[children.length - 1] || null; },
     get textContent() { return textVal; },
     set textContent(v) {
       textVal = String(v);
@@ -53,7 +55,12 @@ function makeEl(id = '', tag = 'div', dataset = {}) {
       children.push(ch);
       return ch;
     },
-    remove() {},
+    remove() {
+      if (this.parentElement && Array.isArray(this.parentElement.children)) {
+        const idx = this.parentElement.children.indexOf(this);
+        if (idx !== -1) this.parentElement.children.splice(idx, 1);
+      }
+    },
     focus() {},
     reset() {},
     querySelectorAll(sel) {
@@ -64,7 +71,11 @@ function makeEl(id = '', tag = 'div', dataset = {}) {
       return children;
     },
     addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
-    click() { (listeners.click || []).forEach((fn) => fn({ preventDefault() {} })); },
+    click() {
+      const ev = { preventDefault() {}, stopPropagation() {} };
+      (listeners.click || []).forEach((fn) => fn(ev));
+      if (typeof this.onclick === 'function') this.onclick(ev);
+    },
     trigger(ev, e = {}) { (listeners[ev] || []).forEach((fn) => fn({ preventDefault() {}, ...e })); }
   };
 }
@@ -73,14 +84,18 @@ class MockAudio {
   constructor() {
     this.readyState = 0;
     this.volume = 1;
+    this.playbackRate = 1;
+    this.preservesPitch = true;
     this.currentTime = 0;
     this.preload = 'auto';
+    MockAudio.instances.push(this);
   }
   addEventListener() {}
   load() {}
   pause() {}
   play() { return Promise.resolve(); }
 }
+MockAudio.instances = [];
 
 function runSyntaxChecks() {
   const jsFiles = [
@@ -97,7 +112,7 @@ function runSyntaxChecks() {
 
 function runDatasetAndAssetChecks() {
   const win = {};
-  for (const f of ['data/a1.js', 'data/a2.js', 'data/dev.js', 'data/audio_map.js']) {
+  for (const f of ['data/a1.js', 'data/a2.js', 'data/dev.js', 'data/audio_map.js', 'data/stories.js']) {
     vm.runInNewContext(fs.readFileSync(rel(f), 'utf8'), { window: win });
   }
 
@@ -113,7 +128,9 @@ function runDatasetAndAssetChecks() {
       assert(typeof card[field] === 'string' && card[field].trim().length > 0, `Card ${card.id} missing ${field}`);
     }
     const span = win.AUDIO_MAP[card.id];
-    assert(Array.isArray(span) && span.length === 2 && span[1] > 0.1, `Invalid AUDIO_MAP entry for ${card.id}`);
+    const isSprite = Array.isArray(span) && span.length === 2 && span[1] > 0.1;
+    const isClipFile = typeof span === 'string' && span.startsWith('./assets/audio/clips/') && fs.existsSync(rel(span.slice(2)));
+    assert(isSprite || isClipFile, `Invalid AUDIO_MAP entry for ${card.id}`);
   }
   assert.strictEqual(Object.keys(win.AUDIO_MAP).length, all.length, 'AUDIO_MAP count must match official cards');
 
@@ -130,7 +147,12 @@ function runDatasetAndAssetChecks() {
     assert(fs.existsSync(rel(sp)), `Missing script referenced in index.html: ${sp}`);
   }
 
-  const htmlIds = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
+  const htmlIdList = [...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]);
+  const htmlIds = new Set();
+  for (const idAttr of htmlIdList) {
+    assert(!htmlIds.has(idAttr), `Duplicate HTML id in index.html: #${idAttr}`);
+    htmlIds.add(idAttr);
+  }
   for (const codePath of ['app.js', ...fs.readdirSync(rel('js')).map((f) => `js/${f}`)]) {
     const src = fs.readFileSync(rel(codePath), 'utf8');
     for (const m of src.matchAll(/\$\('([^']+)'\)/g)) {
@@ -140,6 +162,23 @@ function runDatasetAndAssetChecks() {
 
   const swCode = fs.readFileSync(rel('sw.js'), 'utf8');
   const swAssets = new Set([...swCode.matchAll(/'(\.\/[^']+)'/g)].map((m) => m[1]));
+  assert(Array.isArray(win.DECK_STORIES) && win.DECK_STORIES.length === 4, 'Expected 4 stories in DECK_STORIES');
+  for (const st of win.DECK_STORIES) {
+    const lineCount = (st.steps || []).filter((s) => s.type === 'line').length;
+    const challengeCount = (st.steps || []).filter((s) => s.type === 'question' || s.dictation || s.blank).length;
+    assert.strictEqual(lineCount, 18, `Story ${st.id} must have 18 dialogue lines`);
+    assert.strictEqual(challengeCount, 12, `Story ${st.id} must have 12 interactive challenges`);
+    for (const step of st.steps) {
+      if (step.type === 'question') {
+        assert.strictEqual(step.options.length, 4, `Story ${st.id} question must have 4 options`);
+      }
+      if (step.type === 'line') {
+        const clipRel = `assets/audio/stories/${step.id}.ogg`;
+        assert(fs.existsSync(rel(clipRel)), `Missing story audio clip: ${clipRel}`);
+        assert(swAssets.has(`./${clipRel}`), `sw.js missing story clip ./${clipRel}`);
+      }
+    }
+  }
   for (const asset of swAssets) {
     if (asset === './') continue;
     assert(fs.existsSync(rel(asset.slice(2))), `Missing sw.js cached asset: ${asset}`);
@@ -166,7 +205,7 @@ function createAppVm(winData) {
   for (const m of html.matchAll(/id="([^"]+)"/g)) {
     elements.set(m[1], makeEl(m[1]));
   }
-  const levelPills = ['a1', 'a2', 'dev', 'custom'].map((l) => makeEl('', 'button', { level: l }));
+  const levelPills = ['a1', 'a2', 'dev', 'stories', 'custom'].map((l) => makeEl('', 'button', { level: l }));
   const modePills = ['choice', 'blocks', 'type', 'dictation', 'match', 'auto'].map((m) => makeEl('', 'button', { mode: m }));
   const tabBtns = ['study', 'custom', 'guide', 'backup'].map((v) => makeEl('', 'button', { view: v }));
   const storage = {};
@@ -178,6 +217,7 @@ function createAppVm(winData) {
       DECK_A1: winData.DECK_A1,
       DECK_A2: winData.DECK_A2,
       DECK_DEV: winData.DECK_DEV,
+      DECK_STORIES: winData.DECK_STORIES,
       AUDIO_MAP: winData.AUDIO_MAP,
       location: { protocol: 'file:' },
       addEventListener() {}
@@ -219,6 +259,7 @@ function createAppVm(winData) {
     'js/audio.js',
     'js/share.js',
     'js/custom.js',
+    'js/stories.js',
     'app.js'
   ];
   for (const s of scripts) {
@@ -292,11 +333,19 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(clean.progress['a1-001'].interval, 31);
   assert.strictEqual(clean.progress['a1-001'].easeFactor, 3.0);
 
-  // 5. Anki parser & CSV formula defense
+  // 5. Anki parser (metadata columns, multiline quotes, en-es order, IO filter) & CSV formula defense
   const anki = DayOne.custom.parseAnkiImport('#separator:tab\nes\ten\thint\nHola\tHello\t<b>Saludo</b>\n');
   assert.strictEqual(anki.length, 1);
   assert.strictEqual(anki[0].es, 'Hola');
   assert.strictEqual(anki[0].hint, 'Saludo');
+  const ankiMeta = DayOne.custom.parseAnkiImport('#separator:tab\n#guid column:1\n#notetype column:2\n#deck column:3\n#tags column:6\nabc1\tBasic\tDeck\tHola\tHello\t\n');
+  assert.strictEqual(ankiMeta.length, 1);
+  assert.strictEqual(ankiMeta[0].es, 'Hola');
+  assert.strictEqual(ankiMeta[0].en, 'Hello');
+  const ankiEnEs = DayOne.custom.parseAnkiImport('#separator:tab\n"Zero\n\n"\tCero\n<div id="io-wrapper"><script>x</script></div>\t<img>\n', 'en-es');
+  assert.strictEqual(ankiEnEs.length, 1);
+  assert.strictEqual(ankiEnEs[0].es, 'Cero');
+  assert.strictEqual(ankiEnEs[0].en, 'Zero');
   assert.strictEqual(DayOne.custom.escapeCsvCell('=CMD()'), "'=CMD()");
 
   // 6. End-to-end UI flow: scenes, Ya me la sé, Difíciles & achievements safety
@@ -421,6 +470,47 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(afterClear.customCards.length, 0);
   assert.strictEqual(afterClear.progress[custId], undefined);
 
+  // Sample deck loader (60 INGLÉS BÁSICO phrases, idempotent) + direct practice button
+  assert.strictEqual(vm2.elements.get('btn-practice-custom').hidden, true, 'Practice custom button hidden when empty');
+  assert.strictEqual(vm2.elements.get('btn-load-sample').hidden, false, 'Load sample button visible when empty');
+  vm2.elements.get('btn-load-sample').click();
+  const afterSample1 = JSON.parse(vm2.storage.dayone_state_v1);
+  assert.strictEqual(afterSample1.customCards.length, 60, 'Sample loader adds 60 cards');
+  assert.strictEqual(vm2.elements.get('btn-practice-custom').hidden, false, 'Practice custom button visible after loading cards');
+  assert.strictEqual(vm2.elements.get('btn-practice-custom-random').hidden, false, 'Practice custom random button visible after loading cards');
+  assert.strictEqual(vm2.elements.get('btn-load-sample').hidden, true, 'Load sample button hides once all 60 cards are loaded');
+  vm2.elements.get('btn-load-sample').click();
+  const afterSample2 = JSON.parse(vm2.storage.dayone_state_v1);
+  assert.strictEqual(afterSample2.customCards.length, 60, 'Sample loader avoids duplicates');
+  const achAfterSample = DayOne.storage.getAchievements(afterSample2).find((a) => a.id === 'author5');
+  assert(achAfterSample && achAfterSample.unlocked === false, 'Sample cards alone must not unlock Autor Propio');
+  vm2.elements.get('btn-practice-custom-random').click();
+  assert.strictEqual(vm2.elements.get('lesson-panel').hidden, false, 'Practice custom random opens lesson panel');
+  assert.strictEqual(vm2.elements.get('lesson-title').textContent, 'Repaso aleatorio (CUSTOM)');
+  vm2.elements.get('btn-practice-custom').click();
+  assert.strictEqual(vm2.elements.get('lesson-panel').hidden, false, 'Practice custom button opens lesson panel');
+  assert.strictEqual(vm2.elements.get('lesson-title').textContent, 'Unidad 1 · Mis Tarjetas');
+
+  // Individual OGG clip audio + alternating normal/slow (1.0x / 0.78x) replay check
+  const clipCard = winData.DECK_A1.find((c) => c.id === 'a1-191');
+  assert(clipCard && DayOne.audio.hasCardAudio(clipCard), 'Individual .ogg clip should report hasCardAudio() === true');
+  MockAudio.instances.length = 0;
+  DayOne.audio.clearAutoSpeak();
+  DayOne.audio.speakCard(clipCard);
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, '1st play uses 1.0x speed');
+  DayOne.audio.speakCard(clipCard);
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.65, '2nd play uses 0.65x slow speed');
+  DayOne.audio.speakCard(clipCard);
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, '3rd play returns to 1.0x speed');
+  DayOne.audio.clearAutoSpeak();
+  DayOne.audio.speakCard(clipCard);
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, 'Speed resets to 1.0x after card switch');
+  DayOne.audio.clearAutoSpeak();
+
   // PNG canvas generation test (mock 2d context)
   const origCreateEl = ctx.document.createElement;
   let pngDownloaded = false;
@@ -452,6 +542,113 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(lastCanvas.width, 3840);
   assert.strictEqual(lastCanvas.height, 2016);
   ctx.document.createElement = origCreateEl;
+
+  // SpeechRecognition mic practice (unsupported hidden, supported mismatch vs match)
+  assert.strictEqual(elements.get('btn-mic').hidden, true, 'Mic button hidden when SpeechRecognition unsupported');
+  const winMic = { ...winData };
+  const vmMic = createAppVm(winMic);
+  vmMic.ctx.window.SpeechRecognition = class {
+    start() {
+      if (this.onresult) {
+        this.onresult({ results: [[{ transcript: 'wrong words' }]] });
+      }
+    }
+    stop() {}
+  };
+  vmMic.modePills.find((p) => p.dataset.mode === 'type').click();
+  vmMic.elements.get('btn-random-mix').click();
+  assert.strictEqual(vmMic.elements.get('btn-mic').hidden, false, 'Mic button visible when SpeechRecognition supported');
+  vmMic.elements.get('btn-mic').click();
+  assert.strictEqual(vmMic.elements.get('feedback-title').textContent, '🎙️ No coincidió del todo');
+  assert.strictEqual(vmMic.elements.get('btn-mic').hidden, false, 'Mismatch keeps card open for retry');
+  const activeEn = vmMic.elements.get('tutor-example').textContent || 'hello';
+  void activeEn;
+  vmMic.ctx.window.SpeechRecognition = class {
+    start() {
+      const cardMatch = winData.DECK_A1.find((c) => vmMic.elements.get('card-prompt').textContent === c.es);
+      if (this.onresult && cardMatch) {
+        this.onresult({ results: [[{ transcript: cardMatch.en }]] });
+      }
+    }
+    stop() {}
+  };
+  vmMic.elements.get('btn-mic').click();
+  assert.strictEqual(vmMic.elements.get('feedback-box').className, 'feedback-box is-success');
+  assert.strictEqual(vmMic.elements.get('btn-mic').hidden, true);
+
+  // Relatos E2E flow: sanitize, step through all 21 steps of story-01 (dictation, blank, choice, 2+ errors => withErrors, clean => perfect + storyteller)
+  const stClean = DayOne.storage.sanitizeState({ storyProgress: { 'story-01': 'perfect', 'story-02': 'withErrors', bad: 'hack' } });
+  assert.strictEqual(stClean.storyProgress['story-01'], 'perfect');
+  assert.strictEqual(stClean.storyProgress['story-02'], 'withErrors');
+  assert.strictEqual(stClean.storyProgress.bad, undefined);
+
+  const findElByTag = (root, tag) => {
+    for (const c of (root.children || [])) {
+      if (c.tagName === tag) return c;
+      const deep = findElByTag(c, tag);
+      if (deep) return deep;
+    }
+    return null;
+  };
+  const findCheckBtn = (root) => {
+    for (const c of (root.children || [])) {
+      if (c.tagName === 'BUTTON' && c.textContent === 'Comprobar') return c;
+      const deep = findCheckBtn(c);
+      if (deep) return deep;
+    }
+    return null;
+  };
+  const runStoryThrough = (vmS, storyObj, causeTwoErrors) => {
+    let madeErrors = 0;
+    const feed = vmS.elements.get('story-feed');
+    const contBtn = vmS.elements.get('btn-story-continue');
+    for (const step of storyObj.steps) {
+      const node = feed.lastElementChild;
+      if (step.type === 'question') {
+        const correctOpt = step.options[step.correctIndex];
+        const btns = node.querySelectorAll('.story-q-options')[0]?.children || [];
+        assert.strictEqual(btns.length, 4, 'Story question renders 4 choices');
+        const getOptText = (b) => b.children?.[1]?.textContent || b.textContent;
+        if (causeTwoErrors && madeErrors < 2) {
+          const wrongBtn = btns.find((b) => getOptText(b) !== correctOpt);
+          wrongBtn.click();
+          madeErrors += 1;
+        }
+        const rightBtn = btns.find((b) => getOptText(b) === correctOpt);
+        rightBtn.click();
+      } else if (step.dictation || step.blank) {
+        const inp = findElByTag(node, 'INPUT');
+        const chk = findCheckBtn(node);
+        inp.value = step.dictation ? step.en : step.blank.answer;
+        chk.click();
+      }
+      contBtn.click();
+    }
+  };
+
+  const vmStories = createAppVm(winData);
+  const storiesPill = vmStories.levelPills.find((p) => p.dataset.level === 'stories');
+  storiesPill.click();
+  assert.strictEqual(vmStories.elements.get('btn-random-mix').hidden, true, 'Random mix hidden in stories tab');
+  assert.strictEqual(vmStories.elements.get('units-grid').children.length, 4, 'Stories grid renders 4 stories');
+  vmStories.elements.get('units-grid').children[0].click();
+  assert.strictEqual(vmStories.elements.get('story-panel').hidden, false, 'Clicking a story opens story panel');
+  runStoryThrough(vmStories, winData.DECK_STORIES[0], true);
+  assert.strictEqual(vmStories.elements.get('story-result').hidden, false, 'Story shows result after final step');
+  assert.strictEqual(JSON.parse(vmStories.storage.dayone_state_v1).storyProgress['story-01'], 'withErrors', '2 errors marks story as withErrors');
+
+  vmStories.elements.get('btn-story-result-repeat').click();
+  runStoryThrough(vmStories, winData.DECK_STORIES[0], false);
+  const afterCleanStory = JSON.parse(vmStories.storage.dayone_state_v1);
+  assert.strictEqual(afterCleanStory.storyProgress['story-01'], 'perfect', '0-error replay promotes story to perfect');
+  assert(afterCleanStory.score >= 35, 'Clean story completion awards XP');
+  vmStories.elements.get('btn-story-back').click();
+  assert.strictEqual(vmStories.elements.get('story-panel').hidden, true, 'Back button closes story panel');
+
+  const fullStoryState = DayOne.storage.defaultState();
+  winData.DECK_STORIES.forEach((s) => { fullStoryState.storyProgress[s.id] = 'perfect'; });
+  const storyteller = DayOne.storage.getAchievements(fullStoryState).find((a) => a.id === 'storyteller');
+  assert(storyteller && storyteller.unlocked === true, 'Storyteller achievement unlocks when all 4 stories are perfect');
 }
 
 async function main() {

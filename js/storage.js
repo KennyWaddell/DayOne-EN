@@ -19,6 +19,7 @@
       typeCorrectCount: 0,
       dictationCorrectCount: 0,
       progress: {},
+      storyProgress: {},
       customCards: []
     };
   }
@@ -29,7 +30,7 @@
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
     if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
     if (raw.direction === 'es-en' || raw.direction === 'en-es' || raw.direction === 'mix') base.direction = raw.direction;
-    if (['a1', 'a2', 'dev', 'custom'].includes(raw.deck)) base.deck = raw.deck;
+    if (['a1', 'a2', 'dev', 'custom', 'stories'].includes(raw.deck)) base.deck = raw.deck;
     if (['auto', 'choice', 'blocks', 'type', 'dictation', 'match'].includes(raw.mode)) base.mode = raw.mode;
     if (typeof raw.learnerName === 'string') {
       base.learnerName = raw.learnerName.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 36);
@@ -65,6 +66,14 @@
             lapses: rawLapses,
             nextReview: Math.floor(v.nextReview)
           };
+        }
+      }
+    }
+    if (raw.storyProgress && typeof raw.storyProgress === 'object' && !Array.isArray(raw.storyProgress)) {
+      for (const [k, v] of Object.entries(raw.storyProgress)) {
+        if (FORBIDDEN_KEYS.has(k)) continue;
+        if (v === 'perfect' || v === 'withErrors') {
+          base.storyProgress[k.slice(0, 32)] = v;
         }
       }
     }
@@ -224,6 +233,9 @@
       })
     );
     const officialMastered = officialStats.total > 0 && officialStats.mastered >= officialStats.total;
+    const userCustomCount = (state.customCards || []).filter((c) => !String(c.id || '').startsWith('sample-')).length;
+    const stories = Array.isArray(window.DECK_STORIES) ? window.DECK_STORIES : [];
+    const storiesPerfect = stories.filter((st) => state.storyProgress?.[st.id] === 'perfect').length;
 
     return [
       { id: 'first', icon: '🌱', title: 'Día Uno', desc: 'Practica tu primera tarjeta.', unlocked: practicedTotal >= 1 },
@@ -231,7 +243,7 @@
       { id: 'explorer25', icon: '🦉', title: 'Explorador', desc: 'Practica 25 tarjetas distintas.', unlocked: practicedTotal >= 25 },
       { id: 'writer15', icon: '✍️', title: 'Escritor Activo', desc: 'Acierta 15 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 15 },
       { id: 'unit_done', icon: '🎯', title: 'Unidad Completa', desc: 'Domina al 100% cualquier unidad.', unlocked: unitDone },
-      { id: 'author5', icon: '📝', title: 'Autor Propio', desc: 'Crea al menos 5 tarjetas en Mis Mazos.', unlocked: (state.customCards || []).length >= 5 },
+      { id: 'author5', icon: '📝', title: 'Autor Propio', desc: 'Crea o importa al menos 5 tarjetas propias en Mis Mazos.', unlocked: userCustomCount >= 5 },
       { id: 'score1000', icon: '🏅', title: 'Mil Puntos', desc: 'Alcanza 1,000 puntos totales.', unlocked: (state.score || 0) >= 1000 },
       { id: 'writer50', icon: '⌨️', title: 'Escritor Pro', desc: 'Acierta 50 veces en modo Escribir.', unlocked: (state.typeCorrectCount || 0) >= 50 },
       { id: 'dictation15', icon: '🎧', title: 'Oído Fino', desc: 'Acierta 15 veces en modo Dictado.', unlocked: (state.dictationCorrectCount || 0) >= 15 },
@@ -239,6 +251,7 @@
       { id: 'master_a1', icon: '🇺🇸', title: 'Nivel A1 Completado', desc: `Domina las ${a1Stats.total} tarjetas de A1.`, unlocked: a1Stats.total > 0 && a1Stats.mastered >= a1Stats.total },
       { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total },
       { id: 'master_dev', icon: '💻', title: 'Maestro Dev', desc: `Domina las ${devStats.total} tarjetas de código.`, unlocked: devStats.total > 0 && devStats.mastered >= devStats.total },
+      { id: 'storyteller', icon: '📖', title: 'Cuentacuentos', desc: `Completa los ${stories.length || 4} relatos sin errores.`, unlocked: stories.length > 0 && storiesPerfect >= stories.length },
       { id: 'legend_all', icon: '👑', title: 'Leyenda DayOne', desc: `Completa el Desafío Global (${officialStats.total}) o domina todo.`, unlocked: Boolean(state.globalChallengeDone) || officialMastered }
     ];
   }

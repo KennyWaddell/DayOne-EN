@@ -33,7 +33,10 @@
     clearAutoSpeak,
     clearAutoSpeakTimer,
     setAutoSpeakTimeout,
-    initSpeech
+    initSpeech,
+    isSpeechRecognitionSupported,
+    startSpeechRecognition,
+    stopSpeechRecognition
   } = DayOne.audio;
   const { renderAchievementsView, downloadAchievementPng } = DayOne.share;
   const {
@@ -42,10 +45,18 @@
     resetCustomForm,
     handleBulkImport,
     handleAnkiImport,
+    loadSampleCustomCards,
     exportAnkiCsv,
     exportBackup,
     importBackup
   } = DayOne.custom;
+  const {
+    getStoryStats,
+    renderStoriesGrid,
+    openStory,
+    closeStory,
+    handleStoryKey
+  } = DayOne.stories;
 
   let state = loadState();
   let activeUnit = null; // null = repaso aleatorio, 'global' = desafío oficial, 'hard' = difíciles, o unidad
@@ -65,6 +76,8 @@
   let practiceAnyway = false;
   let deferredInstallPrompt = null;
   let toastTimer = null;
+  let confettiTimer = null;
+  let isMicListening = false;
   let resetRevealBtn = () => {};
 
   const $ = (id) => document.getElementById(id);
@@ -107,6 +120,19 @@
     emptyDesc: $('empty-desc'),
     btnPracticeAnyway: $('btn-practice-anyway'),
     btnEmptyBack: $('btn-empty-back'),
+    storyPanel: $('story-panel'),
+    btnStoryBack: $('btn-story-back'),
+    storyTitle: $('story-title'),
+    storyErrors: $('story-errors'),
+    storyCounter: $('story-counter'),
+    btnStoryRestart: $('btn-story-restart'),
+    storyFeed: $('story-feed'),
+    btnStoryContinue: $('btn-story-continue'),
+    storyResult: $('story-result'),
+    storyResultTitle: $('story-result-title'),
+    storyResultDesc: $('story-result-desc'),
+    btnStoryResultRepeat: $('btn-story-result-repeat'),
+    btnStoryResultBack: $('btn-story-result-back'),
     studyCard: $('study-card'),
     cardBadge: $('card-badge'),
     modePills: Array.from(document.querySelectorAll('.mode-pill')),
@@ -143,6 +169,7 @@
     tutorExample: $('tutor-example'),
     kbdLegend: $('kbd-legend'),
     btnHint: $('btn-hint'),
+    btnMic: $('btn-mic'),
     btnKnown: $('btn-known'),
     btnReveal: $('btn-reveal'),
     btnRetry: $('btn-retry'),
@@ -163,8 +190,13 @@
     bulkInput: $('bulk-input'),
     btnBulkImport: $('btn-bulk-import'),
     bulkMsg: $('bulk-msg'),
+    ankiOrder: $('anki-order'),
     ankiFile: $('anki-file'),
     ankiMsg: $('anki-msg'),
+    btnPracticeCustom: $('btn-practice-custom'),
+    btnPracticeCustomRandom: $('btn-practice-custom-random'),
+    btnLoadSample: $('btn-load-sample'),
+    sampleMsg: $('sample-msg'),
     customCount: $('custom-count'),
     customList: $('custom-list'),
     btnExportAnki: $('btn-export-anki'),
@@ -191,13 +223,14 @@
 
   function launchConfetti() {
     if (!els.confettiLayer) return;
+    clearTimeout(confettiTimer);
     els.confettiLayer.textContent = '';
     for (let i = 0; i < 24; i++) {
       const piece = document.createElement('span');
       piece.className = `confetti-piece confetti-c${i % 5} confetti-x${i % 10} confetti-d${i % 4}`;
       els.confettiLayer.appendChild(piece);
     }
-    setTimeout(() => {
+    confettiTimer = setTimeout(() => {
       if (els.confettiLayer) els.confettiLayer.textContent = '';
     }, 2200);
   }
@@ -246,7 +279,7 @@
     const on = Boolean(state.autoAudio);
     els.btnAutoAudio.classList.toggle('is-active', on);
     els.btnAutoAudio.setAttribute('aria-pressed', on ? 'true' : 'false');
-    els.btnAutoAudio.textContent = on ? 'Auto 🔊' : 'Auto 🔇';
+    els.btnAutoAudio.textContent = on ? 'Auto 🎧' : 'Auto 🔇';
   }
 
   function toggleAutoAudio() {
@@ -303,21 +336,35 @@
       dev: 'Dev · Código',
       custom: 'Mis Tarjetas'
     };
+    const storyStats = getStoryStats(state);
     els.levelPills.forEach((pill) => {
       const lvl = pill.dataset.level;
+      if (lvl === 'stories') {
+        pill.textContent = `Relatos (${storyStats.perfect}/${storyStats.total})`;
+        return;
+      }
       const stats = getDueStats(state, getDeckCards(state, lvl), now);
       pill.textContent = `${levelNames[lvl]} (${stats.due})`;
     });
 
-    const stats = getDueStats(state, getDeckCards(state, state.deck), now);
-    const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
+    if (state.deck === 'stories') {
+      const pct = storyStats.total > 0 ? Math.round((storyStats.perfect / storyStats.total) * 100) : 0;
+      const pending = Math.max(0, storyStats.total - storyStats.perfect);
+      els.progressLabel.textContent = `${storyStats.perfect} / ${storyStats.total} relatos dominados`;
+      els.dueLabel.textContent = pending === 0 ? '¡Todos los relatos dominados!' : `${pending} pendientes por dominar`;
+      els.progressFill.style.width = `${pct}%`;
+      els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
+    } else {
+      const stats = getDueStats(state, getDeckCards(state, state.deck), now);
+      const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
 
-    els.progressLabel.textContent = `${stats.mastered} / ${stats.total} dominadas`;
-    const newWord = stats.newCount === 1 ? 'nueva' : 'nuevas';
-    const reviewWord = stats.reviewCount === 1 ? 'repaso' : 'repasos';
-    els.dueLabel.textContent = `${stats.newCount} ${newWord} · ${stats.reviewCount} ${reviewWord} hoy`;
-    els.progressFill.style.width = `${pct}%`;
-    els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
+      els.progressLabel.textContent = `${stats.mastered} / ${stats.total} dominadas`;
+      const newWord = stats.newCount === 1 ? 'nueva' : 'nuevas';
+      const reviewWord = stats.reviewCount === 1 ? 'repaso' : 'repasos';
+      els.dueLabel.textContent = `${stats.newCount} ${newWord} · ${stats.reviewCount} ${reviewWord} hoy`;
+      els.progressFill.style.width = `${pct}%`;
+      els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
+    }
 
     const hardCount = getHardCards(state, sessionErrors).length;
     els.btnHardReview.textContent = `🎯 Difíciles (${hardCount})`;
@@ -383,12 +430,27 @@
     return btn;
   }
 
+  const CUSTOM_UNIT = {
+    id: 'custom-all',
+    num: 1,
+    title: 'Mis Tarjetas',
+    icon: '📝',
+    scene: 'study',
+    desc: 'Tus frases y vocabulario propio.',
+    categories: ['Personalizado']
+  };
+
   function renderRoadmap() {
     clearAutoSpeak();
+    stopSpeechRecognition();
+    isMicListening = false;
+    updateMicBtnUI();
     clearTimeout(toastTimer);
     if (els.toastBanner) els.toastBanner.hidden = true;
     els.roadmapPanel.hidden = false;
     els.lessonPanel.hidden = true;
+    closeStory(els);
+    els.btnRandomMix.hidden = state.deck === 'stories';
     els.levelPills.forEach((pill) => {
       pill.classList.toggle('is-active', pill.dataset.level === state.deck);
     });
@@ -396,34 +458,47 @@
     updateHudAndProgress();
     els.unitsGrid.textContent = '';
 
+    if (state.deck === 'stories') {
+      renderStoriesGrid(state, els, (story) => {
+        openStory(story, state, els, (passedClean) => {
+          updateHudAndProgress();
+          if (passedClean) launchConfetti();
+        });
+      });
+      return;
+    }
+
     if (state.deck === 'custom') {
       const custom = state.customCards || [];
       if (custom.length === 0) {
         const card = document.createElement('div');
         card.className = 'card empty-state';
         const p = document.createElement('p');
-        p.textContent = 'Aún no tienes tarjetas personalizadas. Créalas en la pestaña "Mis Mazos".';
+        p.textContent = 'Aún no tienes tarjetas personalizadas. Créalas en "Mis Mazos" o carga 60 frases de ejemplo.';
+        const actions = document.createElement('div');
+        actions.className = 'empty-actions';
+        const btnSample = document.createElement('button');
+        btnSample.type = 'button';
+        btnSample.className = 'btn btn-primary';
+        btnSample.textContent = '📥 Cargar ejemplo (60 frases)';
+        btnSample.addEventListener('click', () => {
+          loadSampleCustomCards(state, els, updateHudAndProgress);
+          renderRoadmap();
+        });
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'btn btn-primary';
+        btn.className = 'btn btn-secondary';
         btn.textContent = 'Ir a Mis Mazos';
         btn.addEventListener('click', () => switchView('custom'));
+        actions.appendChild(btnSample);
+        actions.appendChild(btn);
         card.appendChild(p);
-        card.appendChild(btn);
+        card.appendChild(actions);
         els.unitsGrid.appendChild(card);
         return;
       }
 
-      const customUnit = {
-        id: 'custom-all',
-        num: 1,
-        title: 'Mis Tarjetas',
-        icon: '📝',
-        scene: 'study',
-        desc: 'Tus frases y vocabulario propio.',
-        categories: ['Personalizado']
-      };
-      els.unitsGrid.appendChild(createUnitCard(customUnit, custom));
+      els.unitsGrid.appendChild(createUnitCard(CUSTOM_UNIT, custom));
       return;
     }
 
@@ -511,53 +586,60 @@
     els.kbdLegend.textContent = `Atajos: ${parts.join(' · ')}`;
   }
 
+  function renderEmptyState() {
+    currentCard = null;
+    els.studyCard.hidden = true;
+    els.studyEmpty.hidden = false;
+    els.lessonCounter.textContent = `${sessionTotal} / ${sessionTotal}`;
+    const scopeStats = getDueStats(state, getSessionCards(), Date.now());
+    els.btnPracticeAnyway.hidden = activeUnit === 'hard' && scopeStats.total === 0;
+    const isWinnerEnd = (activeUnit === 'hard' && scopeStats.total === 0 && sessionDone > 0)
+      || (scopeStats.total > 0 && scopeStats.mastered >= scopeStats.total);
+    const emptyScene = isWinnerEnd ? 'winners' : (scopeStats.total === 0 ? 'study' : 'celebration');
+    els.emptyVisual.textContent = '';
+    const emptyWrap = document.createElement('div');
+    emptyWrap.className = 'prompt-scene-wrap empty-scene-wrap';
+    renderSceneImg(emptyWrap, emptyScene, isWinnerEnd ? '🏆' : '🎉', 'scene-img-lg');
+    els.emptyVisual.appendChild(emptyWrap);
+
+    if (activeUnit === 'hard' && scopeStats.total === 0) {
+      els.emptyTitle.textContent = sessionDone > 0 ? '¡Difíciles superadas!' : 'Sin tarjetas difíciles';
+      els.emptyDesc.textContent = sessionDone > 0
+        ? `Repasaste ${sessionDone} ${sessionDone === 1 ? 'tarjeta difícil' : 'tarjetas difíciles'} y ya salieron de tu lista de refuerzo.`
+        : 'No tienes tarjetas con errores pendientes por reforzar.';
+    } else if (scopeStats.total === 0) {
+      els.emptyTitle.textContent = 'Sin tarjetas aún';
+      els.emptyDesc.textContent = 'Añade tarjetas en este nivel para empezar.';
+    } else if (scopeStats.mastered >= scopeStats.total) {
+      els.emptyTitle.textContent = '¡Unidad dominada!';
+      els.emptyDesc.textContent = `Dominaste ${scopeStats.mastered}/${scopeStats.total} tarjetas. ¡Excelente trabajo!`;
+    } else {
+      const rest = scopeStats.total - scopeStats.mastered;
+      els.emptyTitle.textContent = '¡Unidad al día!';
+      els.emptyDesc.textContent = `¡Hoy estás al día! Llevas ${scopeStats.mastered}/${scopeStats.total} dominadas; las ${rest} restantes volverán en su próximo repaso (mañana).`;
+    }
+    if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
+      celebratedThisSession = true;
+      if (activeUnit === 'global' && sessionDone >= getOfficialCards().length && !state.globalChallengeDone) {
+        state.globalChallengeDone = true;
+        saveState(state);
+        updateHudAndProgress();
+      }
+      launchConfetti();
+    }
+  }
+
   function renderNextCard() {
     clearAutoSpeak();
+    stopSpeechRecognition();
+    isMicListening = false;
+    updateMicBtnUI();
     updateHudAndProgress();
     updateModePillsUI();
     resetRevealBtn();
 
     if (sessionQueue.length === 0) {
-      currentCard = null;
-      els.studyCard.hidden = true;
-      els.studyEmpty.hidden = false;
-      els.lessonCounter.textContent = `${sessionTotal} / ${sessionTotal}`;
-      const scopeStats = getDueStats(state, getSessionCards(), Date.now());
-      els.btnPracticeAnyway.hidden = activeUnit === 'hard' && scopeStats.total === 0;
-      const isWinnerEnd = (activeUnit === 'hard' && scopeStats.total === 0 && sessionDone > 0)
-        || (scopeStats.total > 0 && scopeStats.mastered >= scopeStats.total);
-      const emptyScene = isWinnerEnd ? 'winners' : (scopeStats.total === 0 ? 'study' : 'celebration');
-      els.emptyVisual.textContent = '';
-      const emptyWrap = document.createElement('div');
-      emptyWrap.className = 'prompt-scene-wrap empty-scene-wrap';
-      renderSceneImg(emptyWrap, emptyScene, isWinnerEnd ? '🏆' : '🎉', 'scene-img-lg');
-      els.emptyVisual.appendChild(emptyWrap);
-
-      if (activeUnit === 'hard' && scopeStats.total === 0) {
-        els.emptyTitle.textContent = sessionDone > 0 ? '¡Difíciles superadas!' : 'Sin tarjetas difíciles';
-        els.emptyDesc.textContent = sessionDone > 0
-          ? `Repasaste ${sessionDone} ${sessionDone === 1 ? 'tarjeta difícil' : 'tarjetas difíciles'} y ya salieron de tu lista de refuerzo.`
-          : 'No tienes tarjetas con errores pendientes por reforzar.';
-      } else if (scopeStats.total === 0) {
-        els.emptyTitle.textContent = 'Sin tarjetas aún';
-        els.emptyDesc.textContent = 'Añade tarjetas en este nivel para empezar.';
-      } else if (scopeStats.mastered >= scopeStats.total) {
-        els.emptyTitle.textContent = '¡Unidad dominada!';
-        els.emptyDesc.textContent = `Dominaste ${scopeStats.mastered}/${scopeStats.total} tarjetas. ¡Excelente trabajo!`;
-      } else {
-        const rest = scopeStats.total - scopeStats.mastered;
-        els.emptyTitle.textContent = '¡Unidad al día!';
-        els.emptyDesc.textContent = `¡Hoy estás al día! Llevas ${scopeStats.mastered}/${scopeStats.total} dominadas; las ${rest} restantes volverán en su próximo repaso (mañana).`;
-      }
-      if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
-        celebratedThisSession = true;
-        if (activeUnit === 'global' && sessionDone >= getOfficialCards().length && !state.globalChallengeDone) {
-          state.globalChallengeDone = true;
-          saveState(state);
-          updateHudAndProgress();
-        }
-        launchConfetti();
-      }
+      renderEmptyState();
       return;
     }
 
@@ -580,7 +662,11 @@
     const currentIndex = Math.min(sessionDone + 1, sessionTotal);
     els.lessonCounter.textContent = `${currentIndex} / ${sessionTotal}`;
     els.cardBadge.textContent = `${currentCard.emoji || '📝'} ${currentCard.level} · ${currentCard.category}`;
-    renderVisualIcon(els.cardEmoji, currentCard.emoji, currentCard.category, 'prompt-svg', currentCard.scene || '', true);
+    if (currentCard.level === 'Mío') {
+      els.cardEmoji.textContent = currentCard.emoji || '📝';
+    } else {
+      renderVisualIcon(els.cardEmoji, currentCard.emoji, currentCard.category, 'prompt-svg', currentCard.scene || '', true);
+    }
     els.cardPrompt.textContent = isReverse ? currentCard.en : currentCard.es;
 
     els.promptArea.hidden = isMatch;
@@ -619,6 +705,7 @@
     els.feedbackBox.className = 'feedback-box';
     els.tutorBox.hidden = true;
     els.btnHint.hidden = isMatch;
+    els.btnMic.hidden = isMatch || isReverse || !isSpeechRecognitionSupported();
     els.btnKnown.hidden = isMatch;
     els.btnReveal.hidden = isMatch;
     els.btnRetry.hidden = true;
@@ -942,7 +1029,11 @@
   }
 
   function finalizeAttempt(isCorrect, matchMistakes = 0) {
+    stopSpeechRecognition();
+    isMicListening = false;
+    updateMicBtnUI();
     cardAnswered = true;
+    els.btnMic.hidden = true;
     els.btnKnown.hidden = true;
     const isReverse = currentDirection === 'en-es';
     const expectedText = isReverse ? currentCard.es : currentCard.en;
@@ -1042,6 +1133,51 @@
     }, 2400);
   }
 
+  function updateMicBtnUI() {
+    if (!els.btnMic) return;
+    els.btnMic.classList.toggle('is-listening', isMicListening);
+    els.btnMic.setAttribute('aria-pressed', isMicListening ? 'true' : 'false');
+    els.btnMic.textContent = isMicListening ? '🎙️ Escuchando...' : '🎙️ Hablar';
+  }
+
+  function toggleMicPractice() {
+    if (!currentCard || cardAnswered || currentMode === 'match') return;
+    if (isMicListening) {
+      stopSpeechRecognition();
+      isMicListening = false;
+      updateMicBtnUI();
+      return;
+    }
+    clearAutoSpeak();
+    isMicListening = true;
+    updateMicBtnUI();
+    startSpeechRecognition({
+      onResult: (transcripts) => {
+        if (!currentCard || cardAnswered) return;
+        const matched = transcripts.find((t) => isAnswerCorrect(t, currentCard, false));
+        if (matched) {
+          showToast(`🎙️ ¡Bien pronunciado! "${matched}"`);
+          finalizeAttempt(true);
+          return;
+        }
+        els.feedbackBox.className = 'feedback-box is-error';
+        els.feedbackTitle.textContent = '🎙️ No coincidió del todo';
+        els.feedbackDetail.textContent = `Escuchado: "${transcripts[0] || '...'}" — Inténtalo otra vez o respóndelo abajo.`;
+        els.feedbackBox.hidden = false;
+      },
+      onError: (msg) => {
+        els.feedbackBox.className = 'feedback-box is-error';
+        els.feedbackTitle.textContent = '🎙️ Micrófono no disponible';
+        els.feedbackDetail.textContent = msg;
+        els.feedbackBox.hidden = false;
+      },
+      onEnd: () => {
+        isMicListening = false;
+        updateMicBtnUI();
+      }
+    });
+  }
+
   function markCardKnown() {
     if (!currentCard || cardAnswered || currentMode === 'match') return;
     clearAutoSpeak();
@@ -1129,6 +1265,7 @@
 
     showTutorBox(currentCard, true);
     els.btnHint.hidden = true;
+    els.btnMic.hidden = true;
     els.btnKnown.hidden = true;
     els.btnReveal.hidden = true;
     els.btnRetry.hidden = true;
@@ -1169,7 +1306,13 @@
   }
 
   function switchView(viewName) {
-    if (viewName !== 'study') clearAutoSpeak();
+    if (viewName !== 'study') {
+      clearAutoSpeak();
+      closeStory(els);
+      stopSpeechRecognition();
+      isMicListening = false;
+      updateMicBtnUI();
+    }
     Object.entries(els.views).forEach(([key, section]) => {
       section.hidden = key !== viewName;
     });
@@ -1184,7 +1327,9 @@
   }
 
   function handleGlobalKey(event) {
-    if (els.views.study.hidden || els.lessonPanel.hidden) return;
+    if (els.views.study.hidden) return;
+    if (handleStoryKey(event, els)) return;
+    if (els.lessonPanel.hidden) return;
     const tag = document.activeElement?.tagName;
     const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
@@ -1291,6 +1436,8 @@
       clearAutoSpeak();
       renderRoadmap();
     });
+    els.btnStoryBack.addEventListener('click', renderRoadmap);
+    els.btnStoryResultBack.addEventListener('click', renderRoadmap);
     els.btnRestartLesson.addEventListener('click', () => {
       autoStep = 0;
       sessionErrors = {};
@@ -1345,6 +1492,7 @@
         showTutorBox(currentCard, false);
       }
     });
+    els.btnMic.addEventListener('click', toggleMicPractice);
     els.btnKnown.addEventListener('click', markCardKnown);
     resetRevealBtn = setupTwoStepDanger(
       els.btnReveal,
@@ -1359,6 +1507,16 @@
     els.btnCustomCancel.addEventListener('click', () => resetCustomForm(els));
     els.btnBulkImport.addEventListener('click', () => handleBulkImport(state, els, updateHudAndProgress));
     els.ankiFile.addEventListener('change', (ev) => handleAnkiImport(ev, state, els, updateHudAndProgress));
+    const launchCustomSession = (unitOrNull) => {
+      if ((state.customCards || []).length === 0) return;
+      state.deck = 'custom';
+      saveState(state);
+      switchView('study');
+      startSession(unitOrNull);
+    };
+    els.btnPracticeCustom.addEventListener('click', () => launchCustomSession(CUSTOM_UNIT));
+    els.btnPracticeCustomRandom.addEventListener('click', () => launchCustomSession(null));
+    els.btnLoadSample.addEventListener('click', () => loadSampleCustomCards(state, els, updateHudAndProgress));
     els.btnExportAnki.addEventListener('click', () => exportAnkiCsv(state));
     setupTwoStepDanger(
       els.btnCustomClearAll,

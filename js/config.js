@@ -12,53 +12,13 @@
   const msgTimers = new WeakMap();
 
   const EMOJI_TO_ICON = {
-    '👋': 'wave', '🌅': 'sunrise', '🌙': 'moon', '🙏': 'pray', '🥹': 'pray',
-    '🤝': 'handshake', '👍': 'handshake', '👌': 'handshake', '🪪': 'id-card',
-    '🌎': 'globe', '🗺️': 'globe', '🇺🇸': 'globe', '🌴': 'globe', '🗼': 'globe',
-    '😊': 'smile', '😄': 'smile', '🤗': 'smile', '🥳': 'smile', '😔': 'smile',
-    '🥱': 'moon', '😴': 'moon', '🛌': 'moon', '🛏️': 'moon',
-    '🗣️': 'speech', '💬': 'speech', '🔁': 'speech', '🔤': 'speech',
-    '🍔': 'burger', '🥪': 'burger', '🍕': 'burger', '🥤': 'drink', '💧': 'drink',
-    '🥛': 'drink', '🎂': 'cake', '🎈': 'cake', '🎉': 'cake',
-    '🚫': 'no-entry', '❌': 'no-entry', '🙅': 'no-entry', '😠': 'no-entry',
-    '❓': 'question', '🤔': 'question', '🤷': 'question', '🆘': 'question',
-    '⌚': 'clock', '🕒': 'clock', '🕢': 'clock', '⏰': 'clock', '⏳': 'clock',
-    '⏱️': 'clock', '🕕': 'clock', '📅': 'calendar', '📆': 'calendar', '🗓️': 'calendar',
-    '💰': 'money', '💵': 'money', '💳': 'money', '☕': 'coffee', '🍵': 'coffee',
-    '🍎': 'apple', '🍏': 'apple', '🍅': 'apple', '🍽️': 'restaurant', '🍳': 'restaurant',
-    '🥞': 'restaurant', '🥗': 'restaurant', '🥡': 'restaurant', '🍲': 'restaurant',
-    '🏠': 'house', '🏡': 'house', '🏢': 'house', '👨‍👩‍👧': 'house', '👨‍👩‍👧‍👦': 'house',
-    '👶': 'house', '💍': 'house', '🐶': 'dog', '💼': 'briefcase', '💻': 'briefcase',
-    '📚': 'books', '📖': 'books', '📜': 'books', '📋': 'books', '📝': 'books', '🔢': 'books',
-    '🚌': 'bus', '🚦': 'bus', '➡️': 'bus', '⬆️': 'bus', '⬅️': 'bus', '🚶': 'bus',
-    '🚗': 'car', '🚙': 'car', '✈️': 'plane', '🛫': 'plane',
-    '☀️': 'sun', '🌤️': 'sun', '🥵': 'sun', '🌻': 'sun', '💐': 'sun',
-    '🌧️': 'rain', '☔': 'rain', '🥶': 'rain', '📱': 'phone', '📞': 'phone', '📧': 'phone',
-    '🔑': 'key', '📍': 'key', '📭': 'key', '🎒': 'key', '💺': 'key',
-    '👕': 'shirt', '🧥': 'shirt', '👟': 'shirt', '🛍️': 'shopping', '🛒': 'shopping',
-    '🏷️': 'shopping', '👜': 'shopping', '🏬': 'shopping',
-    '🎬': 'movie', '🎸': 'movie', '🏆': 'trophy', '✨': 'trophy', '📏': 'trophy',
-    '🩺': 'stethoscope', '🏥': 'stethoscope', '🤕': 'stethoscope', '🦶': 'stethoscope', '🏋️': 'stethoscope', '🚴': 'stethoscope', '🏊': 'stethoscope'
+    '📝': 'books',
+    '🇺🇸': 'globe',
+    '🏆': 'trophy',
+    '💻': 'briefcase'
   };
 
-  const CATEGORY_TO_ICON = {
-    'Saludos': 'wave', 'Cortesía': 'pray', 'Presentación': 'id-card',
-    'Verbo To Be': 'smile', 'Negación': 'no-entry', 'Preguntas': 'question',
-    'Tiempo': 'clock', 'Números': 'clock', 'Comida': 'restaurant',
-    'Familia': 'house', 'Objetos': 'key', 'Colores': 'shirt',
-    'Rutina': 'clock', 'Lugares': 'house', 'Habilidad': 'speech',
-    'Clima': 'sun', 'Pasado Simple': 'movie', 'Pasado To Be': 'movie',
-    'Futuro (Going to)': 'plane', 'Futuro (Will)': 'phone', 'Planes': 'calendar',
-    'Comparativos': 'trophy', 'Superlativos': 'trophy', 'Cuantificadores': 'books',
-    'Descripciones': 'shirt', 'Modales': 'stethoscope', 'Presente Continuo': 'bus',
-    'Presente Perfecto': 'globe', 'Frecuencia': 'coffee', 'Conectores': 'rain',
-    'Restaurante': 'restaurant', 'Direcciones': 'bus', 'Trabajo': 'briefcase',
-    'Compras': 'shopping', 'Salud': 'stethoscope', 'Tiempo libre': 'movie',
-    'Posesión': 'key', 'Preferencias': 'coffee', 'Condicional 0/1': 'rain',
-    'Conversación': 'speech', 'Personalizado': 'books',
-    'HTML': 'books', 'CSS': 'briefcase', 'JavaScript': 'books', 'Consola y Git': 'briefcase',
-    'Python': 'books', 'SQL y Bases de Datos': 'briefcase'
-  };
+  const CATEGORY_TO_ICON = {};
 
   const EMOJI_TO_SCENE = {
     '👋': 'hello', '🙋': 'hello', '🤝': 'hello', '🙏': 'hello', '🥹': 'hello', '👍': 'hello', '🌻': 'hello',

@@ -380,6 +380,12 @@ body {
   border-color: var(--accent);
 }
 
+.btn-mic.is-listening {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
 .btn-challenge {
   border-color: rgba(245, 158, 11, 0.45);
   color: var(--text);
@@ -593,6 +599,20 @@ select,
   color: var(--text);
   font-family: inherit;
   font-size: 1rem;
+}
+
+.file-input::file-selector-button {
+  min-height: 34px;
+  padding: 6px 12px;
+  margin-right: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .textarea {
@@ -1275,6 +1295,10 @@ kbd {
   font-size: 0.82rem;
 }
 
+.anki-file-label {
+  margin-top: var(--space-3);
+}
+
 .list-header {
   display: flex;
   flex-wrap: wrap;
@@ -1580,4 +1604,183 @@ kbd {
   .field-row {
     grid-template-columns: 120px 1fr;
   }
+}
+
+/* Mini-Relatos interactivos */
+.unit-card.is-story-warn {
+  border-color: var(--danger);
+}
+
+.story-errors.is-warn {
+  color: var(--error-text);
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.story-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.story-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.story-bubble {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  cursor: pointer;
+  max-width: 96%;
+  overflow-wrap: anywhere;
+}
+
+.story-bubble.is-left {
+  align-self: flex-start;
+  border-left: 3px solid var(--accent);
+}
+
+.story-bubble.is-right {
+  align-self: flex-end;
+  border-right: 3px solid var(--accent-2, #38bdf8);
+}
+
+.story-bubble.is-narrator {
+  align-self: stretch;
+  max-width: 100%;
+  background: var(--surface);
+  font-style: italic;
+}
+
+.story-bubble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 6px;
+}
+
+.story-speaker {
+  font-size: 0.84rem;
+  color: var(--accent);
+}
+
+.story-audio-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+}
+
+@media (min-width: 720px) {
+  .story-audio-btn {
+    min-height: 38px;
+    min-width: 38px;
+  }
+}
+
+.story-en {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.story-es {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.story-tap-btn {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 6px 0;
+  min-height: 36px;
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: left;
+}
+
+.story-tap-btn:hover {
+  color: var(--accent);
+}
+
+.story-question-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.story-q-prompt {
+  margin: 0;
+  font-weight: 700;
+}
+
+.story-q-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.story-fill-sentence {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.inline-msg.is-story-ok {
+  color: var(--success-text);
+}
+
+.inline-msg.is-story-err {
+  color: var(--error-text);
+}
+
+.story-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.story-result.is-pass {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+}
+
+.story-result.is-warn {
+  border-color: var(--error-border);
+  background: var(--error-bg);
+}
+
+.story-inline-challenge {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.story-challenge-label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent);
 }

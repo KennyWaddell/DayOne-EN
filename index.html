@@ -15,11 +15,13 @@
   <script src="data/a2.js" defer></script>
   <script src="data/dev.js" defer></script>
   <script src="data/audio_map.js" defer></script>
+  <script src="data/stories.js" defer></script>
   <script src="js/config.js" defer></script>
   <script src="js/storage.js" defer></script>
   <script src="js/audio.js" defer></script>
   <script src="js/share.js" defer></script>
   <script src="js/custom.js" defer></script>
+  <script src="js/stories.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -74,6 +76,7 @@
             <button class="level-pill is-active" type="button" data-level="a1">A1 · Básico</button>
             <button class="level-pill" type="button" data-level="a2">A2 · Elemental</button>
             <button class="level-pill" type="button" data-level="dev">Dev · Código</button>
+            <button class="level-pill" type="button" data-level="stories">Relatos</button>
             <button class="level-pill" type="button" data-level="custom">Mis Tarjetas</button>
           </div>
           <div class="roadmap-actions">
@@ -84,7 +87,7 @@
               <span aria-hidden="true">🎯</span> Difíciles (0)
             </button>
             <button id="btn-global-challenge" class="btn btn-secondary btn-sm btn-challenge" type="button" title="Mezclar todas las tarjetas oficiales (A1 + A2 + Dev)">
-              <span aria-hidden="true">🔥</span> Desafío Global (410)
+              <span aria-hidden="true">🔥</span> Desafío Global (440)
             </button>
           </div>
         </div>
@@ -134,7 +137,7 @@
               <div class="card-top-right">
                 <span id="card-attempts" class="attempts-badge" hidden>Errores: 0</span>
                 <button id="btn-direction" class="btn-chip-toggle" type="button" aria-pressed="false" title="Invertir idioma (Español ↔ Inglés)">⇄ ES→EN</button>
-                <button id="btn-auto-audio" class="btn-chip-toggle is-active" type="button" aria-pressed="true" title="Reproducir audio automáticamente">Auto 🔊</button>
+                <button id="btn-auto-audio" class="btn-chip-toggle is-active" type="button" aria-pressed="true" title="Reproducir audio automáticamente">Auto 🎧</button>
                 <button id="btn-speak" class="icon-btn icon-btn-sm" type="button" aria-label="Escuchar pronunciación (tecla R)" title="Escuchar (R)" hidden>
                   <span aria-hidden="true">🔊</span>
                 </button>
@@ -211,6 +214,7 @@
             <span id="kbd-legend" class="kbd-legend">Atajos: 1–4 elegir · Enter continuar</span>
             <div class="footer-btns">
               <button id="btn-hint" class="btn btn-secondary btn-sm" type="button">💡 Pista</button>
+              <button id="btn-mic" class="btn btn-secondary btn-sm btn-mic" type="button" hidden title="Practicar pronunciación en inglés con micrófono">🎙️ Hablar</button>
               <button id="btn-known" class="btn btn-secondary btn-sm btn-known" type="button" title="Marcar como dominada (31 días)">✅ Ya me la sé</button>
               <button id="btn-reveal" class="btn btn-secondary btn-sm" type="button">👁️ Ver respuesta</button>
               <button id="btn-retry" class="btn btn-secondary" type="button" hidden>↻ Repetir</button>
@@ -218,6 +222,37 @@
             </div>
           </div>
         </article>
+      </div>
+
+      <!-- Relato interactivo -->
+      <div id="story-panel" class="lesson-panel story-panel" hidden>
+        <div class="lesson-topbar">
+          <button id="btn-story-back" class="btn btn-secondary btn-sm" type="button">← Relatos</button>
+          <span id="story-title" class="lesson-title">Relato</span>
+          <div class="lesson-top-right">
+            <span id="story-errors" class="lesson-counter story-errors">Errores: 0</span>
+            <span id="story-counter" class="lesson-counter">1 / 12</span>
+            <button id="btn-story-restart" class="btn btn-secondary btn-sm" type="button" title="Repetir relato desde el inicio">↺ Repetir</button>
+          </div>
+        </div>
+
+        <div class="card story-stage">
+          <div id="story-feed" class="story-feed" aria-live="polite"></div>
+
+          <div id="story-result" class="card story-result" hidden>
+            <h3 id="story-result-title">¡Relato completado!</h3>
+            <p id="story-result-desc" class="field-help"></p>
+            <div class="empty-actions">
+              <button id="btn-story-result-repeat" class="btn btn-primary" type="button">↻ Repetir relato</button>
+              <button id="btn-story-result-back" class="btn btn-secondary" type="button">← Volver a relatos</button>
+            </div>
+          </div>
+
+          <div class="story-actions">
+            <span class="kbd-legend">Toca un globo para traducir (-4 ⭐) · R audio · 1–4 elegir · Enter continuar</span>
+            <button id="btn-story-continue" class="btn btn-primary" type="button">Continuar →</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -277,9 +312,14 @@
           <p id="bulk-msg" class="inline-msg" role="status" hidden></p>
 
           <div class="anki-import-box">
-            <label for="anki-file" class="type-label">Importar desde Anki (.csv / .txt):</label>
+            <label for="anki-order" class="type-label">Orden de columnas en tu archivo Anki:</label>
+            <select id="anki-order" class="text-input">
+              <option value="es-en">Español → Inglés (por defecto)</option>
+              <option value="en-es">Inglés → Español</option>
+            </select>
+            <label for="anki-file" class="type-label anki-file-label">Importar desde Anki (.csv / .txt):</label>
             <input id="anki-file" class="file-input" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain">
-            <p class="field-help">Columnas: <code>español, inglés</code> (pista y ejemplo opcionales).</p>
+            <p class="field-help">Compatible con <code>Notas en texto plano (.txt)</code> y metadatos automáticos de Anki Desktop.</p>
             <p id="anki-msg" class="inline-msg" role="status" hidden></p>
           </div>
         </div>
@@ -289,10 +329,14 @@
         <div class="list-header">
           <h3>Tarjetas guardadas (<span id="custom-count">0</span>)</h3>
           <div class="custom-item-actions">
+            <button id="btn-practice-custom" class="btn btn-primary btn-sm" type="button" hidden>▶️ Practicar ahora</button>
+            <button id="btn-practice-custom-random" class="btn btn-secondary btn-sm" type="button" hidden>🎲 Al azar</button>
+            <button id="btn-load-sample" class="btn btn-secondary btn-sm" type="button">📥 Cargar ejemplo (60 frases)</button>
             <button id="btn-export-anki" class="btn btn-secondary btn-sm" type="button" hidden>Exportar Anki (.csv)</button>
             <button id="btn-custom-clear-all" class="btn btn-danger btn-sm" type="button" hidden>Borrar todas</button>
           </div>
         </div>
+        <p id="sample-msg" class="inline-msg" role="status" hidden></p>
         <div id="custom-list" class="custom-list"></div>
       </div>
     </section>
@@ -343,14 +387,16 @@
             </div>
             <h3>1. Ruta y 5 modos (Active Recall)</h3>
           </div>
-          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual, repasa tus <strong>🎯 Difíciles</strong> o acepta el <strong>Desafío Global (410)</strong>. Usa <strong>⇄ ES→EN / EN→ES / Mix</strong> para practicar en ambos sentidos y <strong>✅ Ya me la sé</strong> si ya dominas una tarjeta.</p>
+          <p class="field-help">Empieza en <strong>Nivel A1</strong> por la Unidad 1, usa <strong>Repaso aleatorio</strong> para mezclar tu nivel actual, repasa tus <strong>🎯 Difíciles</strong> o acepta el <strong>Desafío Global (440)</strong>. Usa <strong>⇄ ES→EN / EN→ES / Mix</strong> para practicar en ambos sentidos y <strong>✅ Ya me la sé</strong> si ya dominas una tarjeta.</p>
           <ul class="guide-list">
             <li><strong>Opciones:</strong> elige entre 4 respuestas (teclas <kbd>1</kbd>–<kbd>4</kbd>).</li>
             <li><strong>Bloques:</strong> ordena las palabras de la frase.</li>
             <li><strong>Escribir:</strong> escribe la traducción (tolera contracciones en inglés y tildes en español).</li>
             <li><strong>Dictado:</strong> escucha la frase en inglés sin ver texto y escríbela (en inglés o traducida al español con <strong>EN→ES</strong>).</li>
-            <li><strong>Emparejar:</strong> une pares español ↔ inglés en dos columnas.</li>
-            <li><strong>Auto:</strong> rota los cinco modos y reproduce el audio al responder.</li>
+            <li><strong>Emparejar:</strong> une 6 parejas español ↔ inglés desordenadas en dos columnas.</li>
+            <li><strong>Auto:</strong> rota los cinco modos y reproduce el audio al responder (pulsa <kbd>🔊</kbd> o <kbd>R</kbd> otra vez para oírlo a <strong>0.65x</strong>).</li>
+            <li><strong>Relatos:</strong> 4 historias A1–A2 línea a línea con dictados en diálogo, huecos activos y preguntas de 4 opciones.</li>
+            <li><strong>Práctica oral (🎙️ Hablar):</strong> si tu navegador lo permite (p. ej. Chrome/Edge), pronuncia la frase en inglés con tu micrófono.</li>
           </ul>
         </article>
 

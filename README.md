@@ -24,22 +24,23 @@ Y abre `http://localhost:8080/`.
 
 ## Guía rápida de estudio
 
-- **Ruta ordenada, Repaso aleatorio, Difíciles y Desafío Global:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo), pulsa **🎲 Repaso aleatorio** en el nivel activo, enfócate en **🎯 Difíciles** con tus tarjetas falladas o acepta **🔥 Desafío Global (410)** para mezclar todas las tarjetas oficiales (A1 + A2 + Dev). Además puedes alternar la dirección con **⇄ ES→EN / EN→ES / Mix**.
-- **410 tarjetas de memoria (*flashcards*):**
-  - **Nivel A1 (190 tarjetas en 9 unidades):** Saludos y cortesía (incluidos modales clásicos), Presentación, Verbo To Be y negación, Preguntas y tiempo, Comida/familia/objetos, Rutina/lugares/clima, Alfabeto/números (1–100)/colores, Días/meses/estaciones/verbos base (`to have`, `to do`), y Animales/cuerpo/cocina.
-  - **Nivel A2 (100 tarjetas en 6 unidades):** Pasado simple, Planes y futuro, Comparativos/superlativos/cuantificadores, Modales y presente perfecto, Vida diaria/direcciones/salud, y Adverbios de frecuencia/obligaciones/hogar.
+- **Ruta ordenada, Repaso aleatorio, Difíciles y Desafío Global:** empieza en **Nivel A1** desde la *Unidad 1* (orden progresivo), pulsa **🎲 Repaso aleatorio** en el nivel activo, enfócate en **🎯 Difíciles** con tus tarjetas falladas o acepta **🔥 Desafío Global (440)** para mezclar todas las tarjetas oficiales (A1 + A2 + Dev). Además puedes alternar la dirección con **⇄ ES→EN / EN→ES / Mix**.
+- **440 tarjetas de memoria (*flashcards*):**
+  - **Nivel A1 (210 tarjetas en 9 unidades):** Saludos y cortesía (incluidos modales clásicos), Presentación, Verbo To Be y negación, Preguntas y tiempo, Comida/familia/objetos, Rutina/lugares/clima, Alfabeto/números (1–100)/colores, Días/meses/estaciones/verbos base (`to have`, `to do`), y Animales/cuerpo/cocina.
+  - **Nivel A2 (110 tarjetas en 6 unidades):** Pasado simple, Planes y futuro, Comparativos/superlativos/cuantificadores, Modales y presente perfecto, Vida diaria/direcciones/salud, y Adverbios de frecuencia/obligaciones/hogar.
   - **Dev · Código (120 tarjetas en 6 unidades):** Inglés técnico para HTML, CSS, JavaScript, Consola/Errores/Git, Python y Entornos, y SQL/Bases de Datos/Auth.
+  - **Relatos (4 historias A1–A2 de 18 líneas):** diálogos interactivos línea a línea con audio multi-voz `en-US`, **12 retos por relato** (dictados en audio, huecos largos dentro del diálogo y preguntas de 4 opciones barajadas con avance automático), traducción opcional (`-4 ⭐`) y regla de máx. 1 error para dominarlo.
 - **Cinco modos de práctica (Active Recall + Oído):**
   - **Opciones:** selección múltiple con atajos `1`–`4`.
   - **Bloques:** ordena las palabras de la frase entre fichas reales y palabras distractoras.
   - **Escribir:** escritura libre tolerante a puntuación, contracciones en inglés (`don't` / `do not`) y tildes en español (`EN→ES`).
   - **Dictado:** escucha el audio en inglés sin ver el texto y escríbelo (en inglés o traducido al español en `EN→ES`).
-  - **Emparejar:** relaciona 4 frases en español con sus 4 equivalentes en inglés en dos columnas.
-  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🔊** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder.
+  - **Emparejar:** relaciona 6 frases en español con sus 6 equivalentes en inglés en orden desordenado real en dos columnas.
+  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🎧** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder. Al repetir un mismo audio con `🔊` o `R`, alterna entre velocidad normal (**`1.0x`**) y lenta (**`0.65x`**).
 - **Repetición Espaciada (SM-2 mejorado):** cada acierto alarga el repaso (1 día → 3 días → multiplicador dinámico hasta un tope de **31 días**), premiando la escritura directa sin pistas y suavizando los olvidos en tarjetas maduras. Si fallas, la tarjeta vuelve 2 turnos después.
-- **Ayudas, recuperación y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **✅ Ya me la sé** si ya dominas la frase (pasa directo a 31 días), **↻ Repetir** tras responder, o usa **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
-- **Mini-Logros y tarjetas PNG en UHD:** desbloquea **14 logros** (incluidos *Oído Fino*, *Centenario* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG UHD (`3840×2016`)** tras practicar al menos **15 tarjetas**.
-- **Mazos propios, Anki y respaldo:** añade tarjetas, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt`)** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
+- **Ayudas, práctica oral y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **🎙️ Hablar** (en navegadores compatibles como Chrome/Edge; Brave/Chromium sin claves de Google bloquean el servicio de voz) para practicar pronunciación en inglés con micrófono, **✅ Ya me la sé** si ya dominas la frase (pasa directo a 31 días), **↻ Repetir** tras responder, o **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
+- **Mini-Logros y tarjetas PNG en UHD:** desbloquea **15 logros** (incluidos *Oído Fino*, *Centenario*, *Cuentacuentos* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG UHD (`3840×2016`)** tras practicar al menos **15 tarjetas**.
+- **Mazos propios, Anki y respaldo:** añade tarjetas, carga el mazo de ejemplo con **60 tarjetas curadas** (de *INGLÉS BÁSICO*) en 1 clic, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt` en orden ES→EN o EN→ES con limpieza automática de metadatos)**, lánzalas directo con **`▶️ Practicar ahora`** o **`🎲 Al azar`** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
 
 ## Consejos para aprovecharla mejor
 
@@ -50,21 +51,22 @@ Y abre `http://localhost:8080/`.
 ## Limitaciones actuales
 
 Conviene tener claros estos límites de la versión actual:
-- **Audio universal en los 3 mazos oficiales:** todas las 410 tarjetas oficiales incluyen audio real pregrabado en inglés estadounidense (`en-US`, sprite Opus en `assets/audio/voices.ogg`) que funciona sin internet y sin depender de voces del sistema. Para las tarjetas creadas manualmente en *Mis Mazos* (o si falla el audio empaquetado), usa automáticamente `speechSynthesis` del navegador/Android como respaldo.
+- **Audio universal en mazos oficiales y relatos:** las 440 tarjetas oficiales y las 72 líneas de relatos incluyen audio real pregrabado en inglés estadounidense (`en-US`), combinando el sprite Opus `assets/audio/voices.ogg` (410 tarjetas base), clips individuales `assets/audio/clips/*.ogg` (30 tarjetas añadidas) y `assets/audio/stories/*.ogg` (72 clips multi-voz) para funcionar sin internet y sin depender de voces del sistema. Para las tarjetas creadas manualmente en *Mis Mazos* (o si falla el audio empaquetado), usa automáticamente `speechSynthesis` del navegador/Android como respaldo.
 - **Sin cuentas ni nube:** el progreso y los mazos propios viven en el `localStorage` de cada navegador; si cambias de dispositivo necesitas exportar/importar tu `.json`.
-- **Enfoque actual (A1–A2 & Dev) y próximo Nivel B1:** cubre vocabulario, gramática práctica, comprensión auditiva (`Dictado` + `Auto 🔊`), frases esenciales A1–A2 e inglés técnico de programación, sin evaluación oral por micrófono. En futuras actualizaciones se añadirá el **Nivel B1 (Intermedio)**.
+- **Enfoque actual (A1–A2 & Dev) y próximo Nivel B1:** cubre vocabulario, gramática práctica, comprensión auditiva (`Dictado` + `Auto 🎧`), práctica oral opcional por micrófono (`🎙️ Hablar`, según soporte y conexión del navegador con `SpeechRecognition`) e inglés técnico de programación. En futuras actualizaciones se añadirá el **Nivel B1 (Intermedio)**.
 
 ## Estructura del proyecto
 
 - `index.html` — Interfaz principal (`Ruta`, `Mis Mazos`, `Guía`, `Logros`, `Respaldo`).
 - `styles.css` — Estilos Mobile-First (`320px+`) con tema oscuro y claro.
-- `js/` — Módulos separados sin bundler (`config.js`, `storage.js`, `audio.js`, `share.js`, `custom.js`).
+- `js/` — Módulos separados sin bundler (`config.js`, `storage.js`, `audio.js`, `share.js`, `custom.js`, `stories.js`).
 - `app.js` — Orquestador de interfaz, sesión de estudio, 5 modos bidireccionales (`ES↔EN`) y eventos.
-- `data/a1.js` — Mazo A1 (`window.DECK_A1`, 190 tarjetas).
-- `data/a2.js` — Mazo A2 (`window.DECK_A2`, 100 tarjetas).
+- `data/a1.js` — Mazo A1 (`window.DECK_A1`, 210 tarjetas).
+- `data/a2.js` — Mazo A2 (`window.DECK_A2`, 110 tarjetas).
 - `data/dev.js` — Mazo Dev · Código (`window.DECK_DEV`, 120 tarjetas).
-- `data/audio_map.js` — Índice de marcas de tiempo (`window.AUDIO_MAP`) para las 410 locuciones.
-- `assets/audio/voices.ogg` — Audio sprite Opus unificado con la voz `en-US` para las 410 tarjetas.
+- `data/stories.js` — 4 relatos interactivos (`window.DECK_STORIES`, 18 líneas y 12 retos c/u).
+- `data/audio_map.js` — Índice de audio (`window.AUDIO_MAP`) para las 440 locuciones (tiempos del sprite y rutas a clips individuales).
+- `assets/audio/` — Audio sprite Opus base (`voices.ogg`), clips individuales (`clips/*.ogg`) y voces multi-personaje de relatos (`stories/*.ogg`).
 - `assets/icons/` — 36 iconos vectoriales reutilizables para logros.
 - `assets/scenes/` — 40 ilustraciones SVG (unDraw) mostradas en las tarjetas de práctica, celebraciones y guía de estudio.
 - `scripts/build_audio.py` — Script auxiliar en Python (`edge-tts` + `ffmpeg`) para regenerar el audio sprite si añades nuevas tarjetas.
