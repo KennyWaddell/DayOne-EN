@@ -30,7 +30,7 @@
       return 1.0;
     }
     playCountForKey += 1;
-    return playCountForKey % 2 === 0 ? 0.65 : 1.0;
+    return playCountForKey % 2 === 0 ? 0.70 : 1.0;
   }
 
   function applyPlaybackRate(audio, rate) {
@@ -324,7 +324,7 @@
     const utter = new SpeechSynthesisUtterance(card.en);
     utter.voice = enVoice;
     utter.lang = enVoice.lang;
-    utter.rate = rate < 1 ? 0.65 : 0.92;
+    utter.rate = rate < 1 ? 0.70 : 0.92;
     if (typeof onEnded === 'function') {
       utter.onend = () => onEnded();
     }

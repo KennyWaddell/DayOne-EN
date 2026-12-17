@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dayone-v42';
-const ASSETS = [
+const CACHE_NAME = 'dayone-v43';
+const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
@@ -9,6 +9,7 @@ const ASSETS = [
   './js/share.js',
   './js/custom.js',
   './js/stories.js',
+  './js/guide.js',
   './app.js',
   './manifest.json',
   './icon.svg',
@@ -17,7 +18,20 @@ const ASSETS = [
   './data/dev.js',
   './data/audio_map.js',
   './data/stories.js',
-  './assets/audio/voices.ogg',
+  './assets/audio/voices.ogg'
+];
+
+const OPTIONAL_ASSETS = [
+  './assets/audio/guide/g01.ogg',
+  './assets/audio/guide/g02.ogg',
+  './assets/audio/guide/g03.ogg',
+  './assets/audio/guide/g04.ogg',
+  './assets/audio/guide/g05.ogg',
+  './assets/audio/guide/g06.ogg',
+  './assets/audio/guide/g07.ogg',
+  './assets/audio/guide/g08.ogg',
+  './assets/audio/guide/g09.ogg',
+  './assets/audio/guide/g10.ogg',
   './assets/audio/clips/a1-191.ogg',
   './assets/audio/clips/a1-192.ogg',
   './assets/audio/clips/a1-193.ogg',
@@ -200,7 +214,10 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(CORE_ASSETS);
+      Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)));
+    })
   );
   self.skipWaiting();
 });
@@ -219,14 +236,22 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).catch(async () => {
-        if (event.request.mode === 'navigate') {
-          return (await caches.match('./index.html')) || Response.error();
-        }
-        return Response.error();
-      });
+      return fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => {
+          if (event.request.mode === 'navigate') {
+            return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error();
+          }
+          return Response.error();
+        });
     })
   );
 });

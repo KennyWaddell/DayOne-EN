@@ -36,11 +36,12 @@ Y abre `http://localhost:8080/`.
   - **Escribir:** escritura libre tolerante a puntuación, contracciones en inglés (`don't` / `do not`) y tildes en español (`EN→ES`).
   - **Dictado:** escucha el audio en inglés sin ver el texto y escríbelo (en inglés o traducido al español en `EN→ES`).
   - **Emparejar:** relaciona 6 frases en español con sus 6 equivalentes en inglés en orden desordenado real en dos columnas.
-  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🎧** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder. Al repetir un mismo audio con `🔊` o `R`, alterna entre velocidad normal (**`1.0x`**) y lenta (**`0.65x`**).
+  - **Auto:** alterna progresivamente entre los 5 modos dentro de la sesión, con **Auto 🎧** reproduciendo la pronunciación antes (en *Dictado* / `EN→ES`) y al responder. Al repetir un mismo audio con `🔊` o `R`, alterna entre velocidad normal (**`1.0x`**) y lenta (**`0.70x`**).
+- **Guía de Sonidos del Inglés:** en la pestaña **Guía**, 10 sonidos clave para hispanohablantes (`TH`, `SH/CH`, `V/B`, `H`, `R`, vocales cortas/largas, letras mudas, `-ED` y *Schwa*) con truco práctico, pronunciación aproximada y audio real a **`1.0x`** y **`0.70x`**.
 - **Repetición Espaciada (SM-2 mejorado):** cada acierto alarga el repaso (1 día → 3 días → multiplicador dinámico hasta un tope de **31 días**), premiando la escritura directa sin pistas y suavizando los olvidos en tarjetas maduras. Si fallas, la tarjeta vuelve 2 turnos después.
 - **Ayudas, práctica oral y Tutor:** pide una **💡 Pista** en cualquier momento, pulsa **🎙️ Hablar** (en navegadores compatibles como Chrome/Edge; Brave/Chromium sin claves de Google bloquean el servicio de voz) para practicar pronunciación en inglés con micrófono, **✅ Ya me la sé** si ya dominas la frase (pasa directo a 31 días), **↻ Repetir** tras responder, o **👁️ Ver respuesta** (con confirmación) si te quedas atascado. Al acumular 3 fallos se abre la explicación completa con ejemplo.
-- **Mini-Logros y tarjetas PNG en UHD:** desbloquea **15 logros** (incluidos *Oído Fino*, *Centenario*, *Cuentacuentos* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG UHD (`3840×2016`)** tras practicar al menos **15 tarjetas**.
-- **Mazos propios, Anki y respaldo:** añade tarjetas, carga el mazo de ejemplo con **60 tarjetas curadas** (de *INGLÉS BÁSICO*) en 1 clic, pega listas (`español = inglés | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt` en orden ES→EN o EN→ES con limpieza automática de metadatos)**, lánzalas directo con **`▶️ Practicar ahora`** o **`🎲 Al azar`** en **Mis Mazos**, y respalda todo tu progreso en `.json`.
+- **Mini-Logros y tarjetas PNG en UHD:** desbloquea **16 logros** (incluidos *Primer Relato*, *Oído Fino*, *Centenario*, *Cuentacuentos* y el megalogro *Leyenda DayOne*), escribe tu nombre o apodo si quieres firmarla y descarga tu tarjeta en **PNG UHD (`3840×2016`)** tras practicar al menos **15 tarjetas**.
+- **Mazos propios (cualquier idioma o materia), Anki y respaldo:** **Mis Mazos** funciona como motor abierto de recuerdo activo y repetición espaciada para **cualquier cosa que quieras memorizar** —no solo inglés, sino alemán, japonés, chino mandarín, ruso, o materias como historia, medicina, derecho, filosofía o ingeniería—. Añade tarjetas manuales, carga el mazo de ejemplo con **60 tarjetas curadas** (de *INGLÉS BÁSICO*) en 1 clic, pega listas (`pregunta = respuesta | pista`), **importa/exporta archivos de Anki (`.csv` / `.txt` en orden ES→EN o EN→ES con limpieza automática de metadatos)**, lánzalas directo con **`▶️ Practicar ahora`** o **`🎲 Al azar`**, y respalda todo tu progreso en `.json`.
 
 ## Consejos para aprovecharla mejor
 
@@ -51,7 +52,7 @@ Y abre `http://localhost:8080/`.
 ## Limitaciones actuales
 
 Conviene tener claros estos límites de la versión actual:
-- **Audio universal en mazos oficiales y relatos:** las 440 tarjetas oficiales y las 72 líneas de relatos incluyen audio real pregrabado en inglés estadounidense (`en-US`), combinando el sprite Opus `assets/audio/voices.ogg` (410 tarjetas base), clips individuales `assets/audio/clips/*.ogg` (30 tarjetas añadidas) y `assets/audio/stories/*.ogg` (72 clips multi-voz) para funcionar sin internet y sin depender de voces del sistema. Para las tarjetas creadas manualmente en *Mis Mazos* (o si falla el audio empaquetado), usa automáticamente `speechSynthesis` del navegador/Android como respaldo.
+- **Audio universal en mazos oficiales, guía y relatos:** las 440 tarjetas oficiales, los 10 ejemplos de la Guía de Sonidos y las 72 líneas de relatos incluyen audio real pregrabado en inglés estadounidense (`en-US`), combinando el sprite Opus `assets/audio/voices.ogg` (410 tarjetas base), clips individuales `assets/audio/clips/*.ogg` (30 tarjetas añadidas), `assets/audio/guide/*.ogg` (10 clips de pronunciación) y `assets/audio/stories/*.ogg` (72 clips multi-voz) para funcionar sin internet y sin depender de voces del sistema. Para tarjetas creadas manualmente en *Mis Mazos* usa `speechSynthesis` (`en-US`) como respaldo; si estudias otro idioma o materia en español, puedes desactivar **Auto 🎧**.
 - **Sin cuentas ni nube:** el progreso y los mazos propios viven en el `localStorage` de cada navegador; si cambias de dispositivo necesitas exportar/importar tu `.json`.
 - **Enfoque actual (A1–A2 & Dev) y próximo Nivel B1:** cubre vocabulario, gramática práctica, comprensión auditiva (`Dictado` + `Auto 🎧`), práctica oral opcional por micrófono (`🎙️ Hablar`, según soporte y conexión del navegador con `SpeechRecognition`) e inglés técnico de programación. En futuras actualizaciones se añadirá el **Nivel B1 (Intermedio)**.
 
@@ -59,14 +60,14 @@ Conviene tener claros estos límites de la versión actual:
 
 - `index.html` — Interfaz principal (`Ruta`, `Mis Mazos`, `Guía`, `Logros`, `Respaldo`).
 - `styles.css` — Estilos Mobile-First (`320px+`) con tema oscuro y claro.
-- `js/` — Módulos separados sin bundler (`config.js`, `storage.js`, `audio.js`, `share.js`, `custom.js`, `stories.js`).
+- `js/` — Módulos separados sin bundler (`config.js`, `storage.js`, `audio.js`, `share.js`, `custom.js`, `stories.js`, `guide.js`).
 - `app.js` — Orquestador de interfaz, sesión de estudio, 5 modos bidireccionales (`ES↔EN`) y eventos.
 - `data/a1.js` — Mazo A1 (`window.DECK_A1`, 210 tarjetas).
 - `data/a2.js` — Mazo A2 (`window.DECK_A2`, 110 tarjetas).
 - `data/dev.js` — Mazo Dev · Código (`window.DECK_DEV`, 120 tarjetas).
 - `data/stories.js` — 4 relatos interactivos (`window.DECK_STORIES`, 18 líneas y 12 retos c/u).
 - `data/audio_map.js` — Índice de audio (`window.AUDIO_MAP`) para las 440 locuciones (tiempos del sprite y rutas a clips individuales).
-- `assets/audio/` — Audio sprite Opus base (`voices.ogg`), clips individuales (`clips/*.ogg`) y voces multi-personaje de relatos (`stories/*.ogg`).
+- `assets/audio/` — Audio sprite Opus base (`voices.ogg`), clips individuales (`clips/*.ogg`), guía de sonidos (`guide/*.ogg`) y voces multi-personaje de relatos (`stories/*.ogg`).
 - `assets/icons/` — 36 iconos vectoriales reutilizables para logros.
 - `assets/scenes/` — 40 ilustraciones SVG (unDraw) mostradas en las tarjetas de práctica, celebraciones y guía de estudio.
 - `scripts/build_audio.py` — Script auxiliar en Python (`edge-tts` + `ffmpeg`) para regenerar el audio sprite si añades nuevas tarjetas.

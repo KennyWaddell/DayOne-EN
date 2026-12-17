@@ -212,7 +212,16 @@ function createAppVm(winData) {
   const docListeners = {};
   let domLoadedCb = null;
 
+  let seed = 1337;
+  const seededRandom = () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
   const ctx = {
+    Math: Object.assign(Object.create(Math), { random: seededRandom }),
     window: {
       DECK_A1: winData.DECK_A1,
       DECK_A2: winData.DECK_A2,
@@ -260,6 +269,7 @@ function createAppVm(winData) {
     'js/share.js',
     'js/custom.js',
     'js/stories.js',
+    'js/guide.js',
     'app.js'
   ];
   for (const s of scripts) {
@@ -501,7 +511,7 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   assert.strictEqual(MockAudio.instances[0].playbackRate, 1, '1st play uses 1.0x speed');
   DayOne.audio.speakCard(clipCard);
   await Promise.resolve();
-  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.65, '2nd play uses 0.65x slow speed');
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.70, '2nd play uses 0.70x slow speed');
   DayOne.audio.speakCard(clipCard);
   await Promise.resolve();
   assert.strictEqual(MockAudio.instances[0].playbackRate, 1, '3rd play returns to 1.0x speed');
@@ -642,8 +652,24 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   const afterCleanStory = JSON.parse(vmStories.storage.dayone_state_v1);
   assert.strictEqual(afterCleanStory.storyProgress['story-01'], 'perfect', '0-error replay promotes story to perfect');
   assert(afterCleanStory.score >= 35, 'Clean story completion awards XP');
+  const firstStoryAch = DayOne.storage.getAchievements(afterCleanStory).find((a) => a.id === 'story_first');
+  assert(firstStoryAch && firstStoryAch.unlocked === true, 'Primer Relato achievement unlocks after 1st perfect story');
   vmStories.elements.get('btn-story-back').click();
   assert.strictEqual(vmStories.elements.get('story-panel').hidden, true, 'Back button closes story panel');
+
+  // Pronunciation guide: 10 sound cards, audio files exist, 1.0x & 0.70x buttons trigger clip playback
+  const guideGrid = elements.get('guide-sounds-grid');
+  assert.strictEqual(guideGrid.children.length, 10, 'Pronunciation guide renders 10 sound cards');
+  for (const item of DayOne.guide.SOUND_GUIDE) {
+    assert(fs.existsSync(rel(item.audio.replace(/^\.\//, ''))), `Missing guide audio file: ${item.audio}`);
+  }
+  const firstGuideActions = guideGrid.children[0].children[3];
+  firstGuideActions.children[0].click();
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, 'Guide normal button plays at 1.0x');
+  firstGuideActions.children[1].click();
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.70, 'Guide slow button plays at 0.70x');
 
   const fullStoryState = DayOne.storage.defaultState();
   winData.DECK_STORIES.forEach((s) => { fullStoryState.storyProgress[s.id] = 'perfect'; });

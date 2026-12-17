@@ -616,7 +616,7 @@
     } else {
       const rest = scopeStats.total - scopeStats.mastered;
       els.emptyTitle.textContent = '¡Unidad al día!';
-      els.emptyDesc.textContent = `¡Hoy estás al día! Llevas ${scopeStats.mastered}/${scopeStats.total} dominadas; las ${rest} restantes volverán en su próximo repaso (mañana).`;
+      els.emptyDesc.textContent = `¡Hoy estás al día! Llevas ${scopeStats.mastered}/${scopeStats.total} dominadas (requieren 2 repasos); las ${rest} restantes volverán en su próximo repaso (mañana).`;
     }
     if (sessionTotal > 0 && sessionDone > 0 && !celebratedThisSession) {
       celebratedThisSession = true;
@@ -1578,6 +1578,7 @@
     preloadSpriteBlob();
     registerServiceWorker();
     initPwaInstall();
+    DayOne.guide?.renderPronunciationGuide?.(document.getElementById('guide-sounds-grid'));
     renderRoadmap();
   }
 

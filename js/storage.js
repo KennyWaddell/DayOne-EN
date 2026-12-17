@@ -251,6 +251,7 @@
       { id: 'master_a1', icon: '🇺🇸', title: 'Nivel A1 Completado', desc: `Domina las ${a1Stats.total} tarjetas de A1.`, unlocked: a1Stats.total > 0 && a1Stats.mastered >= a1Stats.total },
       { id: 'master_a2', icon: '🏆', title: 'Maestro A2', desc: `Domina las ${a2Stats.total} tarjetas de A2.`, unlocked: a2Stats.total > 0 && a2Stats.mastered >= a2Stats.total },
       { id: 'master_dev', icon: '💻', title: 'Maestro Dev', desc: `Domina las ${devStats.total} tarjetas de código.`, unlocked: devStats.total > 0 && devStats.mastered >= devStats.total },
+      { id: 'story_first', icon: '🎭', title: 'Primer Relato', desc: 'Completa tu primer relato sin errores.', unlocked: storiesPerfect >= 1 },
       { id: 'storyteller', icon: '📖', title: 'Cuentacuentos', desc: `Completa los ${stories.length || 4} relatos sin errores.`, unlocked: stories.length > 0 && storiesPerfect >= stories.length },
       { id: 'legend_all', icon: '👑', title: 'Leyenda DayOne', desc: `Completa el Desafío Global (${officialStats.total}) o domina todo.`, unlocked: Boolean(state.globalChallengeDone) || officialMastered }
     ];

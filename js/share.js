@@ -56,7 +56,7 @@
     const stats = getDueStats(state, allCards, Date.now());
     const learner = (state.learnerName || '').trim();
     if (learner) {
-      ctx.fillStyle = '#6ee7b7';
+      ctx.fillStyle = '#ffffff';
       ctx.font = '700 26px system-ui, sans-serif';
       ctx.fillText(`🎓 Estudiante: ${learner}`, 84, 224, 630);
     }
