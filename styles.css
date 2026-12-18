@@ -1519,7 +1519,7 @@ kbd {
   .level-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: 6px;
   }
 
   .roadmap-actions {
@@ -1528,7 +1528,13 @@ kbd {
     gap: var(--space-2);
   }
 
-  .level-pill,
+  .level-pill {
+    width: auto;
+    min-height: 40px;
+    padding: 7px 12px;
+    font-size: 0.84rem;
+  }
+
   #btn-random-mix,
   #btn-hard-review,
   #btn-global-challenge {
@@ -1536,6 +1542,26 @@ kbd {
     min-height: 42px;
     padding: 8px 14px;
     font-size: 0.9rem;
+  }
+
+  #view-guide .guide-card-modes {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  #view-guide .guide-card-sm2 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  #view-guide .guide-card-tips {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  #view-guide .guide-card-pwa {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .share-controls {
@@ -1785,8 +1811,80 @@ kbd {
   color: var(--accent);
 }
 
+#btn-global-challenge {
+  grid-column: 1 / -1;
+}
+
+.units-grid.is-sounds,
+#guide-sounds-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .guide-sounds-section {
   margin-top: var(--space-4);
+}
+
+.guide-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.guide-group-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.guide-group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-group-summary::after {
+  content: '▾';
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.guide-group:not([open]) .guide-group-summary::after {
+  transform: rotate(-90deg);
+}
+
+.guide-group-count {
+  margin-left: auto;
+  margin-right: var(--space-2);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.guide-group .guide-sounds-grid {
+  margin-top: 0;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.app-version-badge {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
 }
 
 .guide-sounds-grid {
@@ -1865,6 +1963,38 @@ kbd {
   gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-1);
+}
+
+.guide-sound-es {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.guide-speed-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.guide-speed-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: auto;
+}
+
+.guide-speed-btn.is-active {
+  background: var(--accent);
+  color: #052e16;
+  border-color: var(--accent);
+  font-weight: 800;
 }
 
 .guide-audio-btn {

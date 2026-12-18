@@ -119,6 +119,7 @@
     emptyTitle: $('empty-title'),
     emptyDesc: $('empty-desc'),
     btnPracticeAnyway: $('btn-practice-anyway'),
+    appVersionBadge: $('app-version-badge'),
     btnEmptyBack: $('btn-empty-back'),
     storyPanel: $('story-panel'),
     btnStoryBack: $('btn-story-back'),
@@ -343,6 +344,11 @@
         pill.textContent = `Relatos (${storyStats.perfect}/${storyStats.total})`;
         return;
       }
+      if (lvl === 'sounds') {
+        const soundCount = DayOne.guide?.SOUND_GUIDE?.length || 30;
+        pill.textContent = `Sonidos (${soundCount})`;
+        return;
+      }
       const stats = getDueStats(state, getDeckCards(state, lvl), now);
       pill.textContent = `${levelNames[lvl]} (${stats.due})`;
     });
@@ -354,6 +360,13 @@
       els.dueLabel.textContent = pending === 0 ? '¡Todos los relatos dominados!' : `${pending} pendientes por dominar`;
       els.progressFill.style.width = `${pct}%`;
       els.progressBarWrap.setAttribute('aria-valuenow', String(pct));
+    } else if (state.deck === 'sounds') {
+      const soundCount = DayOne.guide?.SOUND_GUIDE?.length || 30;
+      const groupCount = DayOne.guide?.SOUND_GROUPS?.length || 4;
+      els.progressLabel.textContent = `${soundCount} sonidos clave en ${groupCount} grupos`;
+      els.dueLabel.textContent = 'Pulsa un grupo para desplegar · 1.0x / 0.70x';
+      els.progressFill.style.width = '100%';
+      els.progressBarWrap.setAttribute('aria-valuenow', '100');
     } else {
       const stats = getDueStats(state, getDeckCards(state, state.deck), now);
       const pct = stats.total > 0 ? Math.round((stats.mastered / stats.total) * 100) : 0;
@@ -450,13 +463,19 @@
     els.roadmapPanel.hidden = false;
     els.lessonPanel.hidden = true;
     closeStory(els);
-    els.btnRandomMix.hidden = state.deck === 'stories';
+    els.btnRandomMix.hidden = state.deck === 'stories' || state.deck === 'sounds';
+    els.unitsGrid.classList.toggle('is-sounds', state.deck === 'sounds');
     els.levelPills.forEach((pill) => {
       pill.classList.toggle('is-active', pill.dataset.level === state.deck);
     });
 
     updateHudAndProgress();
     els.unitsGrid.textContent = '';
+
+    if (state.deck === 'sounds') {
+      DayOne.guide?.renderPronunciationGuide?.(els.unitsGrid);
+      return;
+    }
 
     if (state.deck === 'stories') {
       renderStoriesGrid(state, els, (story) => {
@@ -1294,7 +1313,10 @@
     } else {
       els.tutorWhy.textContent = `Consejo: ${baseHint}`;
     }
-    els.tutorSuggestion.textContent = `Sugerencia: Empieza con "${firstLetters}..." (${words.length} ${words.length === 1 ? 'palabra' : 'palabras'}).`;
+    const leechWarn = (sessionErrors[card.id] || 0) >= 4
+      ? ' ⚠️ Tarjeta rebelde (4+ fallos): añádele una nota propia o repásala en 🎯 Difíciles.'
+      : '';
+    els.tutorSuggestion.textContent = `Sugerencia: Empieza con "${firstLetters}..." (${words.length} ${words.length === 1 ? 'palabra' : 'palabras'}).${leechWarn}`;
     if (includeExample) {
       els.tutorExample.textContent = card.example ? `Ejemplo: ${card.example}` : `Ejemplo: ${card.en} — ${card.es}`;
       els.tutorExample.hidden = false;
@@ -1327,11 +1349,18 @@
   }
 
   function handleGlobalKey(event) {
+    const tag = document.activeElement?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if ((!isTyping || event.altKey) && (event.key === 'r' || event.key === 'R')) {
+      const inSounds = (!els.views.guide.hidden) || (!els.views.study.hidden && els.lessonPanel.hidden && state.deck === 'sounds');
+      if (inSounds && DayOne.guide?.replayLastSound?.()) {
+        event.preventDefault();
+        return;
+      }
+    }
     if (els.views.study.hidden) return;
     if (handleStoryKey(event, els)) return;
     if (els.lessonPanel.hidden) return;
-    const tag = document.activeElement?.tagName;
-    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
 
     if (!isTyping && ['1', '2', '3', '4'].includes(event.key) && currentMode === 'choice' && !cardAnswered) {
       const idx = Number(event.key) - 1;
@@ -1381,7 +1410,18 @@
 
   function registerServiceWorker() {
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js').then((reg) => {
+        if (!reg || typeof reg.addEventListener !== 'function') return;
+        reg.addEventListener('updatefound', () => {
+          const nextSw = reg.installing;
+          if (!nextSw || typeof nextSw.addEventListener !== 'function') return;
+          nextSw.addEventListener('statechange', () => {
+            if (nextSw.state === 'installed' && navigator.serviceWorker.controller) {
+              showToast(`🔄 Nueva versión (${DayOne.config.APP_VERSION}) lista. Recarga para actualizar.`, 5000);
+            }
+          });
+        });
+      }).catch(() => {});
     }
   }
 
@@ -1575,6 +1615,9 @@
         els.btnSpeak.hidden = false;
       }
     });
+    if (els.appVersionBadge && DayOne.config.APP_VERSION) {
+      els.appVersionBadge.textContent = DayOne.config.APP_VERSION;
+    }
     preloadSpriteBlob();
     registerServiceWorker();
     initPwaInstall();

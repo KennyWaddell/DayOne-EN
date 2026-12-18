@@ -30,7 +30,7 @@
     if (raw.theme === 'light' || raw.theme === 'dark') base.theme = raw.theme;
     if (typeof raw.autoAudio === 'boolean') base.autoAudio = raw.autoAudio;
     if (raw.direction === 'es-en' || raw.direction === 'en-es' || raw.direction === 'mix') base.direction = raw.direction;
-    if (['a1', 'a2', 'dev', 'custom', 'stories'].includes(raw.deck)) base.deck = raw.deck;
+    if (['a1', 'a2', 'dev', 'custom', 'stories', 'sounds'].includes(raw.deck)) base.deck = raw.deck;
     if (['auto', 'choice', 'blocks', 'type', 'dictation', 'match'].includes(raw.mode)) base.mode = raw.mode;
     if (typeof raw.learnerName === 'string') {
       base.learnerName = raw.learnerName.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 36);

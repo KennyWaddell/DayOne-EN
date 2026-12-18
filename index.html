@@ -79,6 +79,7 @@
             <button class="level-pill" type="button" data-level="dev">Dev · Código</button>
             <button class="level-pill" type="button" data-level="stories">Relatos</button>
             <button class="level-pill" type="button" data-level="custom">Mis Tarjetas</button>
+            <button class="level-pill" type="button" data-level="sounds">Sonidos (30)</button>
           </div>
           <div class="roadmap-actions">
             <button id="btn-random-mix" class="btn btn-secondary btn-sm" type="button" title="Mezclar tarjetas pendientes de este nivel">
@@ -381,7 +382,7 @@
       </div>
 
       <div class="grid-two">
-        <article class="card form-card">
+        <article class="card form-card guide-card-modes">
           <div class="guide-card-head">
             <div class="guide-scene-wrap" aria-hidden="true">
               <img src="./assets/scenes/hello.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
@@ -395,13 +396,14 @@
             <li><strong>Escribir:</strong> escribe la traducción (tolera contracciones en inglés y tildes en español).</li>
             <li><strong>Dictado:</strong> escucha la frase en inglés sin ver texto y escríbela (en inglés o traducida al español con <strong>EN→ES</strong>).</li>
             <li><strong>Emparejar:</strong> une 6 parejas español ↔ inglés desordenadas en dos columnas.</li>
+            <li><strong>Repaso aleatorio y Desafío Global (Interleaving):</strong> mezclan unidades y temas distintos en una misma sesión para obligar al cerebro a distinguir reglas en lugar de responder en piloto automático.</li>
             <li><strong>Auto:</strong> rota los cinco modos y reproduce el audio al responder (pulsa <kbd>🔊</kbd> o <kbd>R</kbd> otra vez para oírlo a <strong>0.70x</strong>).</li>
             <li><strong>Relatos:</strong> 4 historias A1–A2 línea a línea con dictados en diálogo, huecos activos y preguntas de 4 opciones.</li>
             <li><strong>Práctica oral (🎙️ Hablar):</strong> si tu navegador lo permite (p. ej. Chrome/Edge), pronuncia la frase en inglés con tu micrófono.</li>
           </ul>
         </article>
 
-        <article class="card form-card">
+        <article class="card form-card guide-card-sm2">
           <div class="guide-card-head">
             <div class="guide-scene-wrap" aria-hidden="true">
               <img src="./assets/scenes/calendar.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
@@ -417,7 +419,7 @@
           </ul>
         </article>
 
-        <article class="card form-card">
+        <article class="card form-card guide-card-pwa">
           <div class="guide-card-head">
             <div class="guide-scene-wrap" aria-hidden="true">
               <img src="./assets/scenes/phone.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
@@ -429,7 +431,7 @@
           <button id="btn-install-pwa" class="btn btn-primary" type="button" hidden>📲 Instalar DayOne como App</button>
         </article>
 
-        <article class="card form-card">
+        <article class="card form-card guide-card-tips">
           <div class="guide-card-head">
             <div class="guide-scene-wrap" aria-hidden="true">
               <img src="./assets/scenes/study.svg" alt="" class="scene-img-lg" loading="lazy" decoding="async">
@@ -439,7 +441,10 @@
           <ul class="guide-list">
             <li>Estudia <strong>10–15 minutos al día</strong> mejor que 2 horas seguidas un domingo.</li>
             <li>Cambia al modo <strong>Escribir</strong> en cuanto te sientas cómodo con una unidad.</li>
-            <li>Crea tarjetas con frases de tu trabajo o vida diaria en <strong>Mis Mazos</strong>.</li>
+            <li>Entrena el oído a <strong>0.70x</strong>: pulsa <kbd>R</kbd> o <kbd>🔊</kbd> dos veces para oír más lento sin perder el tono real.</li>
+            <li>Mezcla temas con <strong>Repaso aleatorio</strong> para evitar responder en piloto automático.</li>
+            <li>Apóyate en <strong>Sonidos (30)</strong> cuando dudes de una pronunciación y guarda tu <code>.json</code> en <strong>Respaldo</strong>.</li>
+            <li>Crea tarjetas de cualquier idioma o materia en <strong>Mis Mazos</strong>.</li>
           </ul>
         </article>
       </div>
@@ -451,7 +456,7 @@
           </div>
           <div>
             <h3>5. Guía de Sonidos del Inglés (Pronunciación)</h3>
-            <p class="field-help">Los 10 sonidos clave para hispanohablantes con truco práctico y audio real a velocidad normal (<strong>1.0x</strong>) o pausada (<strong>0.70x</strong>).</p>
+            <p class="field-help">Los 30 sonidos clave para hispanohablantes en 4 grupos. Haz clic en cualquier grupo para desplegarlo y escuchar sus sonidos a <strong>1.0x</strong> o <strong>0.70x</strong>.</p>
           </div>
         </div>
         <div id="guide-sounds-grid" class="guide-sounds-grid"></div>
@@ -479,7 +484,7 @@
   </main>
 
   <footer class="site-footer">
-    <p><strong>DayOne</strong> — Proyecto abierto hecho con amor y cariño por <a href="https://github.com/KennyWaddell/" target="_blank" rel="noopener noreferrer">Kenny Waddell</a></p>
+    <p><strong>DayOne</strong> <span id="app-version-badge" class="app-version-badge"></span> — Proyecto abierto hecho con amor y cariño por <a href="https://github.com/KennyWaddell/" target="_blank" rel="noopener noreferrer">Kenny Waddell</a></p>
   </footer>
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
 </body>

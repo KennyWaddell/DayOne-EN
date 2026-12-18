@@ -4,6 +4,7 @@
   const DayOne = (window.DayOne = window.DayOne || {});
 
   const STORAGE_KEY = 'dayone_state_v1';
+  const APP_VERSION = 'v1.2.0';
   const DAY_MS = 86400000;
   const MAX_INTERVAL_DAYS = 31;
   const MIN_PNG_CARDS = 15;
@@ -279,6 +280,7 @@
   }
 
   DayOne.config = {
+    APP_VERSION,
     STORAGE_KEY,
     DAY_MS,
     MAX_INTERVAL_DAYS,

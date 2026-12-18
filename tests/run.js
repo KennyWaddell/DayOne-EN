@@ -205,7 +205,7 @@ function createAppVm(winData) {
   for (const m of html.matchAll(/id="([^"]+)"/g)) {
     elements.set(m[1], makeEl(m[1]));
   }
-  const levelPills = ['a1', 'a2', 'dev', 'stories', 'custom'].map((l) => makeEl('', 'button', { level: l }));
+  const levelPills = ['a1', 'a2', 'dev', 'stories', 'custom', 'sounds'].map((l) => makeEl('', 'button', { level: l }));
   const modePills = ['choice', 'blocks', 'type', 'dictation', 'match', 'auto'].map((m) => makeEl('', 'button', { mode: m }));
   const tabBtns = ['study', 'custom', 'guide', 'backup'].map((v) => makeEl('', 'button', { view: v }));
   const storage = {};
@@ -280,7 +280,7 @@ function createAppVm(winData) {
 }
 
 async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
-  const { ctx, elements, modePills, storage } = createAppVm(winData);
+  const { ctx, elements, levelPills, modePills, storage } = createAppVm(winData);
   const { DayOne } = ctx.window;
 
   // 1. Category & Scene coverage
@@ -443,6 +443,16 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   modePills.find((p) => p.dataset.mode === 'type').click();
   elements.get('type-input').value = 'completely wrong';
   elements.get('mode-type').trigger('submit');
+  // 4th failure on same card triggers Leech warning in tutor
+  for (let i = 0; i < 3; i++) {
+    elements.get('btn-retry').click();
+    elements.get('type-input').value = 'completely wrong';
+    elements.get('mode-type').trigger('submit');
+  }
+  assert(
+    elements.get('tutor-suggestion').textContent.includes('Tarjeta rebelde (4+ fallos)'),
+    '4+ failures show Leech suggestion in tutor'
+  );
   elements.get('btn-back-roadmap').click();
   assert.strictEqual(elements.get('btn-hard-review').textContent, '🎯 Difíciles (3)');
   assert.strictEqual(elements.get('btn-hard-review').disabled, false);
@@ -657,19 +667,35 @@ async function runUnitAndFlowTests(winData, allCards, sceneFiles) {
   vmStories.elements.get('btn-story-back').click();
   assert.strictEqual(vmStories.elements.get('story-panel').hidden, true, 'Back button closes story panel');
 
-  // Pronunciation guide: 10 sound cards, audio files exist, 1.0x & 0.70x buttons trigger clip playback
+  // Version badge + Pronunciation guide (30 sounds with es translations, manual speed bar + 4 collapsible groups)
+  assert.strictEqual(elements.get('app-version-badge').textContent, DayOne.config.APP_VERSION, 'Footer displays APP_VERSION');
+  assert.strictEqual(DayOne.guide.SOUND_GUIDE.length, 30, 'Pronunciation guide defines 30 sounds');
   const guideGrid = elements.get('guide-sounds-grid');
-  assert.strictEqual(guideGrid.children.length, 10, 'Pronunciation guide renders 10 sound cards');
+  assert.strictEqual(guideGrid.children.length, 5, 'Pronunciation guide renders speed bar + 4 collapsible groups');
   for (const item of DayOne.guide.SOUND_GUIDE) {
+    assert(typeof item.es === 'string' && item.es.length > 0, `Guide item ${item.id} must have es translation`);
     assert(fs.existsSync(rel(item.audio.replace(/^\.\//, ''))), `Missing guide audio file: ${item.audio}`);
   }
-  const firstGuideActions = guideGrid.children[0].children[3];
-  firstGuideActions.children[0].click();
+  const speedBar = guideGrid.children[0];
+  const firstSoundCard = guideGrid.children[1].children[1].children[0];
+  const listenBtn = firstSoundCard.children[4].children[0];
+  listenBtn.click();
   await Promise.resolve();
-  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, 'Guide normal button plays at 1.0x');
-  firstGuideActions.children[1].click();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 1, 'Guide default speed plays at 1.0x');
+  speedBar.children[1].click(); // 0.50x
+  listenBtn.click();
   await Promise.resolve();
-  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.70, 'Guide slow button plays at 0.70x');
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.50, 'Guide manual speed selector switches playback to 0.50x');
+  speedBar.children[2].click(); // 0.70x
+  ctx.document.trigger('keydown', { key: 'r' }); // should not trigger in study/a1 roadmap
+  const soundsPill = levelPills.find((p) => p.dataset.level === 'sounds');
+  soundsPill.click();
+  assert.strictEqual(elements.get('btn-random-mix').hidden, true, 'Random mix hidden in sounds tab');
+  assert.strictEqual(elements.get('units-grid').children.length, 5, 'Sounds tab in Ruta renders speed bar + 4 collapsible groups');
+  ctx.document.trigger('keydown', { key: 'R' });
+  await Promise.resolve();
+  assert.strictEqual(MockAudio.instances[0].playbackRate, 0.70, 'Pressing R in Sonidos replays last chosen sound at selected rate');
+  speedBar.children[4].click(); // reset to 1.0x
 
   const fullStoryState = DayOne.storage.defaultState();
   winData.DECK_STORIES.forEach((s) => { fullStoryState.storyProgress[s.id] = 'perfect'; });
